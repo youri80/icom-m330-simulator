@@ -4,6 +4,8 @@ Interaktiver Nachbau des UKW-Seefunkgeräts **ICOM IC-M330GE** nach der mitgelie
 Bedienungsanleitung (A7420D-1EX, IC-M330E/M330GE, 2017). Reines HTML/CSS/JavaScript,
 keine Abhängigkeiten, keine Netzwerkzugriffe – es wird nichts gesendet.
 
+**Live:** https://youri80.github.io/icom-m330-simulator/
+
 ## Starten
 
 * **Einzeldatei:** `dist/icom-m330ge-simulator.html` – direkt im Browser öffnen
