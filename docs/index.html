@@ -1,0 +1,2567 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICOM IC-M330GE – Online-Simulator</title>
+<style>
+/* ============================================================
+   ICOM IC-M330GE – Simulator
+   ============================================================ */
+:root{
+  --bg:#0b0e12;
+  --card:#11161c;
+  --line:rgba(255,255,255,.075);
+  --txt:#e8eef6;
+  --dim:#8d9aab;
+  --amber:#ffb43f;
+  --ink:#2b1e05;
+  --lcd-bg:#eaa51a;
+  --lcd-bg2:#d99410;
+  --red:#c8202a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 600px at 20% -10%, #1b2530 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, #1a2028 0%, transparent 55%),
+    var(--bg);
+  color:var(--txt);
+  font-family:"Inter","Helvetica Neue",Arial,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.room{max-width:1180px;margin:0 auto;padding:20px 22px 48px}
+
+/* ---------- Kopfzeile ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.hd-left{display:flex;align-items:baseline;gap:14px}
+.logo{font-weight:800;letter-spacing:.12em;font-size:14px;color:#fff;opacity:.85;padding:4px 8px;border:1px solid var(--line);border-radius:6px}
+h1{font-size:17px;font-weight:700;margin:0;letter-spacing:.01em}
+h1 .sub{font-weight:500;color:var(--dim);font-size:13px;margin-left:6px}
+.hd-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{
+  background:#151b22;border:1px solid var(--line);color:var(--dim);
+  font:inherit;font-size:12px;padding:6px 10px;border-radius:7px;cursor:pointer;
+  transition:color .15s,border-color .15s,background .15s;
+}
+.chip:hover{color:var(--txt);border-color:rgba(255,255,255,.18)}
+.chip.on{color:#0c1015;background:var(--amber);border-color:var(--amber);font-weight:600}
+.chip.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;cursor:default;color:#b9c6d6}
+.chip.mono:hover{border-color:var(--line)}
+
+/* ---------- Hilfe ---------- */
+.helpbox[hidden]{display:none}
+.helpbox{
+  display:grid;grid-template-columns:1fr 1fr;gap:26px;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:16px 20px 18px;margin-bottom:16px;
+}
+.helpbox h3{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.helpbox table{border-collapse:collapse;font-size:12.5px;width:100%}
+.helpbox td{padding:3px 0;color:#c3cedb;vertical-align:top}
+.helpbox td:first-child{color:#8d9aab;width:44%;padding-right:10px}
+.helpbox kbd{font-family:ui-monospace,Menlo,monospace;background:#1b232c;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:11px}
+
+/* ---------- Bühne ---------- */
+.stage{
+  display:grid;grid-template-columns:1fr 172px;gap:18px;align-items:start;
+  margin-bottom:18px;
+}
+
+/* ---------- Funkgerät ---------- */
+.radio{
+  container-type:size;
+  position:relative;width:100%;aspect-ratio:156.5/66.5;
+}
+.bezel::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:5%;
+  border-radius:0 0 2.1cqw 2.1cqw;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.14) 55%,rgba(0,0,0,.35));
+  pointer-events:none;
+}
+.bezel{
+  position:absolute;inset:0;
+  border-radius:2.1cqw;
+  background:
+    linear-gradient(180deg,#3b4047 0%,#2c3036 42%,#22262b 100%);
+  box-shadow:
+    inset 0 .35cqw 0 rgba(255,255,255,.16),
+    inset 0 -.5cqw 1cqw rgba(0,0,0,.55),
+    inset 0 0 0 1px rgba(0,0,0,.5),
+    0 2.2cqw 4cqw rgba(0,0,0,.55),
+    0 .4cqw .8cqw rgba(0,0,0,.5);
+}
+/* Lautsprechergitter */
+.grille{
+  position:absolute;left:2%;top:11%;width:22%;height:45%;
+  border-radius:.7cqw;
+  background:#1b1e22;
+  box-shadow:inset 0 0 1.2cqw rgba(0,0,0,.85), inset 0 .1cqw 0 rgba(255,255,255,.07);
+  display:flex;flex-direction:column;justify-content:space-evenly;
+  padding:1.1cqw .9cqw;overflow:hidden;
+}
+.grille span{
+  display:block;height:1.55cqw;border-radius:1cqw;
+  background:linear-gradient(180deg,#0a0c0e,#2a2f35 70%,#3a4048);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 1px 0 rgba(0,0,0,.9);
+}
+.brandline{
+  position:absolute;left:26.5%;top:5%;width:45%;height:6%;
+  display:flex;align-items:center;justify-content:space-between;
+  color:#dfe4ea;font-size:1.15cqw;letter-spacing:.06em;opacity:.85;
+}
+.bl-icom{font-weight:800;letter-spacing:.14em}
+.bl-model{font-size:.98cqw;letter-spacing:.05em;opacity:.8}
+
+/* LCD */
+.lcd{
+  container-type:size;
+  position:absolute;left:26.5%;top:13%;width:45%;height:44%;
+  border-radius:.35cqw;overflow:hidden;
+  background:linear-gradient(170deg,#f7bb35 0%,#eeac1f 45%,#e19d13 100%);
+  box-shadow:
+    0 0 0 .38cqw #101317,
+    0 0 0 .52cqw #454a52,
+    inset 0 .3cqw 1.2cqw rgba(120,70,0,.35),
+    0 0 2.6cqw rgba(255,168,40,.14);
+  filter:brightness(var(--bl,1));
+  transition:filter .18s;
+}
+.lcd::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px);
+  mix-blend-mode:multiply;
+}
+.lcd.dim{background:linear-gradient(170deg,#1b1c18,#141511);}
+.lcd.dim::after{opacity:.5}
+.scr{position:absolute;inset:0;color:var(--ink);font-weight:700;letter-spacing:.01em}
+
+/* Standby */
+.lcdgrid{
+  display:grid;height:100%;
+  grid-template-columns:1fr 37%;
+  grid-template-rows:13% 12% 1fr 19%;
+  padding:2.6cqh 2.6cqw 0;
+}
+.top{grid-column:1;grid-row:1;display:flex;align-items:center;gap:1.5cqw;font-size:8.6cqh}
+.st{min-width:0}
+.pwr{letter-spacing:.02em}
+.grp{letter-spacing:.02em}
+.icons{display:flex;gap:.9cqw;margin-left:auto;align-items:center}
+.ico{width:6.4cqh;height:6.4cqh;display:block}
+.top .icons span{display:block}
+.mid{grid-column:1;grid-row:2;display:flex;align-items:center;gap:.9cqw;font-size:7.6cqh}
+.wlbl{letter-spacing:.02em}
+.boxsm{border:.22cqh solid currentColor;padding:0 .5cqw;border-radius:.3cqh;font-size:6.6cqh;line-height:1.15;display:inline-block}
+.stbox{border:.28cqh solid currentColor;padding:.1cqh .8cqw;border-radius:.3cqh;font-size:7.2cqh;line-height:1.1;margin-left:auto;margin-right:2%}
+.pos{grid-column:1;grid-row:3;font-size:9.2cqh;line-height:1.03;align-self:start}
+.chnum{grid-column:2;grid-row:1/4;position:relative;display:flex;align-items:center;justify-content:center;padding-bottom:1cqh}
+.chnum .seg{height:44cqh;width:auto;max-width:100%;display:block}
+.seg rect.on{fill:var(--ink)}
+.seg rect.of{fill:rgba(43,30,5,.055)}
+.segtext{font-size:16cqh;line-height:1;letter-spacing:-.02em}
+.chnum .mark{position:absolute;top:16%;right:1%;font-size:7cqh;line-height:1}
+.chnum .sfx{position:absolute;right:1%;bottom:0;font-size:8cqh;line-height:1}
+.chnum .flags{position:absolute;right:1%;bottom:17%;display:flex;flex-direction:column;align-items:flex-end;font-size:5.2cqh;line-height:1.12}
+.chnum .flags i{font-style:normal}
+.closeup{
+  position:absolute;left:0;right:0;top:0;height:13%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--ink);color:#f0ac25;
+  font-size:7.2cqh;letter-spacing:.06em;
+}
+/* VOL/SQL-Fenster */
+.ovl{
+  position:absolute;left:4%;bottom:22%;display:flex;align-items:center;gap:2cqw;
+  background:var(--ink);color:#f0ac25;padding:1.1cqh 2.2cqw;border-radius:.6cqh;
+  font-size:7.4cqh;line-height:1;box-shadow:0 .4cqh 1cqh rgba(0,0,0,.35);
+}
+.ovl .olab{letter-spacing:.08em;min-width:6cqw}
+.obar{display:flex;gap:2px;align-items:center}
+.obar i{display:block;width:2.4cqw;height:3.4cqh;background:rgba(240,172,37,.18)}
+.obar i.on{background:#f0ac25}
+.ovl .onum{font-size:6.4cqh;opacity:.85;min-width:3cqw;text-align:right}
+
+/* Softkey-Leiste im Display */
+.skrow{
+  grid-column:1/3;grid-row:4;
+  display:grid;grid-template-columns:5% repeat(4,1fr) 5%;
+  align-items:stretch;border-top:.25cqh solid rgba(43,30,5,.45);
+}
+.panelscr .skrow{grid-column:auto;grid-row:auto;margin-top:1.4cqh}
+.sk{
+  background:none;border:0;border-left:.16cqh solid rgba(43,30,5,.35);
+  color:var(--ink);font:inherit;font-weight:700;font-size:6.3cqh;letter-spacing:.01em;
+  cursor:pointer;padding:0 .2cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.sk.empty{color:transparent;cursor:default}
+.sk:first-of-type{border-left:0}
+.sk:hover:not(.empty){background:rgba(43,30,5,.1)}
+.arw{display:flex;align-items:center;justify-content:center;font-size:4.6cqh;cursor:pointer;opacity:.85;user-select:none}
+.arw:empty{opacity:0;cursor:default}
+
+/* Panel-Screens (Menü, DSC, Eingabe) */
+.panelscr{
+  position:relative;
+  display:grid;grid-template-rows:auto 1fr auto;height:100%;
+  padding:2.4cqh 2.6cqw 1.4cqh;
+}
+.pmore{float:right;font-size:4.6cqh;opacity:.6;letter-spacing:.04em}
+.pbar{position:absolute;right:.9cqw;top:20%;bottom:20%;width:.34cqw;background:rgba(43,30,5,.14);border-radius:1px}
+.pbar i{position:absolute;left:0;right:0;background:var(--ink);opacity:.6;border-radius:1px}
+.ptitle{
+  font-size:6.8cqh;letter-spacing:.07em;text-transform:uppercase;
+  border-bottom:.2cqh solid rgba(43,30,5,.4);padding-bottom:1.2cqh;margin-bottom:1.4cqh;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.pbody{overflow:hidden;min-height:0}
+.prow{
+  display:flex;justify-content:space-between;align-items:baseline;gap:2cqw;
+  font-size:8.3cqh;line-height:1.6;white-space:nowrap;overflow:hidden;
+}
+.prow .pl{overflow:hidden;text-overflow:ellipsis}
+.prow .pr{flex:0 0 auto;opacity:.92}
+.prow.sel{background:var(--ink);color:#f2b02a;margin:0 -1.2cqw;padding:0 1.2cqw}
+.prow.dim{font-size:6.2cqh;opacity:.72}
+.prow.l{font-size:7.8cqh}
+.prow.xl{font-size:9.6cqh;line-height:1.35}
+.prow.blink{animation:blink 1s steps(2,start) infinite}
+.cur{background:var(--ink);color:#f0ac25}
+@keyframes blink{50%{opacity:.25}}
+.blink{animation:blink 1s steps(2,start) infinite}
+
+/* Tastenfeld rechts */
+.keygrid{
+  position:absolute;left:73.5%;top:5.5%;width:24.5%;height:51%;
+  display:grid;
+  grid-template-columns:31% 38% 31%;
+  grid-template-rows:1fr 1.12fr 1fr;
+  grid-template-areas:". up ." "left ent right" "menu down clr";
+  gap:1.1cqw;
+}
+/* Softkeys unter dem Display */
+.softkeys{
+  position:absolute;left:27.5%;top:59.5%;width:43%;height:13%;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:2.4%;
+}
+.skey{
+  height:100%;border:0;border-radius:.85cqw;padding:0;cursor:pointer;
+  background:linear-gradient(180deg,#f4f5f7 0%,#d6d9dd 55%,#b9bdc3 100%);
+  box-shadow:
+    0 .35cqw 0 #6c7178,
+    0 .55cqw .9cqw rgba(0,0,0,.55),
+    inset 0 .18cqw 0 rgba(255,255,255,.95),
+    inset 0 -.3cqw .5cqw rgba(0,0,0,.18);
+  transition:transform .04s,box-shadow .04s;
+}
+.skey:active{transform:translateY(.3cqw);box-shadow:0 .06cqw 0 #6c7178,0 .2cqw .4cqw rgba(0,0,0,.5),inset 0 .1cqw .2cqw rgba(0,0,0,.25)}
+.key{
+  background:linear-gradient(180deg,#f4f5f7 0%,#d6d9dd 55%,#b9bdc3 100%);
+  border:0;border-radius:1.1cqw;color:#20242a;font-family:inherit;font-weight:700;
+  font-size:1.18cqw;letter-spacing:.01em;cursor:pointer;padding:0;
+  display:flex;align-items:center;justify-content:center;gap:.2cqw;
+  box-shadow:
+    0 .35cqw 0 #6c7178,
+    0 .55cqw .9cqw rgba(0,0,0,.55),
+    inset 0 .18cqw 0 rgba(255,255,255,.95),
+    inset 0 -.3cqw .5cqw rgba(0,0,0,.18);
+  transition:transform .04s,box-shadow .04s,filter .1s;
+  position:relative;
+}
+.key::after{
+  content:"";position:absolute;inset:0;border-radius:1.1cqw;
+  box-shadow:inset 0 0 0 .12cqw rgba(255,255,255,.35);pointer-events:none;
+}
+.key:active,.key.hit{transform:translateY(.28cqw);box-shadow:0 .06cqw 0 #6c7178,0 .2cqw .4cqw rgba(0,0,0,.5),inset 0 .1cqw .2cqw rgba(0,0,0,.25)}
+.key b{font-size:.82cqw;font-weight:800;letter-spacing:.04em;opacity:.75}
+.key .arr{font-size:1.05cqw;line-height:1;opacity:.9}
+.k-up{grid-area:up}
+.k-left{grid-area:left}
+.k-ent{grid-area:ent;font-size:1.05cqw}
+.k-right{grid-area:right}
+.k-menu{grid-area:menu;font-size:.92cqw}
+.k-down{grid-area:down}
+.k-clr{grid-area:clr;font-size:.95cqw}
+.k-left,.k-right{font-size:1.15cqw}
+
+/* DISTRESS-Taster + Kappe */
+.dkey-wrap{position:absolute;left:3.5%;top:63%;width:22%;height:28%}
+.jack{position:absolute;left:0;top:2%;width:22%;height:56%;border-radius:1cqw;
+  background:linear-gradient(180deg,#2a2e34,#171a1e);
+  box-shadow:inset 0 .2cqw .5cqw rgba(0,0,0,.8),0 .1cqw 0 rgba(255,255,255,.08);
+  display:flex;align-items:center;justify-content:center}
+.jack i{width:38%;height:38%;border-radius:50%;background:#0a0c0e;box-shadow:inset 0 0 .5cqw #000}
+.dkey{
+  position:absolute;left:26%;top:2%;width:56%;height:56%;border:0;padding:0;cursor:pointer;
+  background:linear-gradient(180deg,#e0343f 0%,#b81b25 55%,#8d121a 100%);
+  color:#fff;font-family:inherit;font-weight:800;font-size:1.02cqw;letter-spacing:.02em;
+  border-radius:.7cqw;text-shadow:0 1px 1px rgba(0,0,0,.45);
+  box-shadow:0 .35cqw 0 #5e0c12,0 .55cqw .9cqw rgba(0,0,0,.55),inset 0 .16cqw 0 rgba(255,255,255,.35);
+  z-index:2;
+}
+.dkey.holding{background:linear-gradient(180deg,#ff5560,#e02330 60%,#b01520)}
+.dkey::before{
+  content:"";position:absolute;inset:0;border-radius:.7cqw;
+  background:conic-gradient(rgba(255,255,255,.55) calc(var(--p,0)*360deg),transparent 0);
+  -webkit-mask:radial-gradient(circle at center,transparent 62%,#000 63%);
+  mask:radial-gradient(circle at center,transparent 62%,#000 63%);
+  opacity:.9;
+}
+.cap{
+  position:absolute;left:20%;top:-4%;width:68%;height:64%;z-index:3;cursor:pointer;
+  border-radius:.6cqw;
+  background:linear-gradient(155deg,rgba(255,255,255,.34),rgba(255,255,255,.1) 45%,rgba(255,255,255,.22));
+  border:.12cqw solid rgba(255,255,255,.42);
+  box-shadow:0 .3cqw .8cqw rgba(0,0,0,.45),inset 0 0 1cqw rgba(255,255,255,.18);
+  transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,.8,.3,1),opacity .3s;
+  backdrop-filter:blur(1px);
+}
+.cap i{position:absolute;left:8%;right:8%;bottom:14%;height:.35cqw;border-radius:1cqw;background:rgba(255,255,255,.5)}
+.cap-open .cap{transform:rotateX(78deg) translateY(-8%);opacity:.5}
+
+/* VOL/SQL, LED, 16/C, Drehknopf */
+.volsql{
+  position:absolute;left:79.5%;top:58%;width:19%;text-align:center;
+  color:#cfd6de;font-size:.86cqw;letter-spacing:.05em;line-height:1.12;opacity:.8;
+}
+.volsql span{display:block;font-size:.72cqw;letter-spacing:.14em;opacity:.7}
+.led{
+  position:absolute;left:79.6%;top:56%;width:.8cqw;height:.8cqw;border-radius:50%;
+  background:#2a2f35;box-shadow:inset 0 0 .3cqw #000;transition:background .2s,box-shadow .2s;
+}
+.led.on{background:#ffb545;box-shadow:0 0 .9cqw rgba(255,181,69,.85),inset 0 0 .2cqw #fff}
+.k16{
+  position:absolute;left:75.2%;top:66%;width:8.6%;height:15%;border:0;border-radius:50%;
+  background:radial-gradient(circle at 38% 30%,#3d8ed6,#1c5fa8 60%,#124173 100%);
+  color:#fff;font-family:inherit;font-weight:800;font-size:1.05cqw;cursor:pointer;padding:0;
+  box-shadow:0 .35cqw 0 #0d2f55,0 .6cqw 1cqw rgba(0,0,0,.5),inset 0 .18cqw 0 rgba(255,255,255,.4);
+  transition:transform .04s;
+}
+.k16:active,.k16.hit{transform:translateY(.25cqw);box-shadow:0 .08cqw 0 #0d2f55,inset 0 .1cqw .3cqw rgba(0,0,0,.4)}
+.knob-wrap{position:absolute;left:86.2%;top:61.5%;width:13.6%;height:22.5%}
+.knob{
+  position:absolute;inset:0;border-radius:50%;
+  background:
+    repeating-conic-gradient(from 0deg,#31363d 0 4deg,#22262b 4deg 8deg),
+    radial-gradient(circle at 50% 50%,#2b3037 0%,#1a1e22 100%);
+  box-shadow:
+    0 .7cqw 1.2cqw rgba(0,0,0,.6),
+    inset 0 .2cqw .4cqw rgba(255,255,255,.12),
+    inset 0 -.3cqw .6cqw rgba(0,0,0,.7);
+  transition:transform .12s ease-out;
+}
+.knob::after{
+  content:"";position:absolute;inset:22%;border-radius:50%;
+  background:radial-gradient(circle at 40% 32%,#3c424a,#20242a 70%);
+  box-shadow:inset 0 .15cqw .4cqw rgba(0,0,0,.6),0 .1cqw 0 rgba(255,255,255,.08);
+}
+.knob-hit{position:absolute;inset:0;border:0;background:none;cursor:grab;border-radius:50%}
+.knob-hit:active{cursor:grabbing}
+.badge{
+  position:absolute;left:3%;bottom:2.4%;color:#7f858d;font-size:.78cqw;letter-spacing:.22em;
+  font-weight:700;opacity:.55;
+}
+
+/* ---------- Mikrofon ---------- */
+.mic{position:relative;padding-top:10px;height:100%}
+.cord{position:absolute;left:24px;top:18px;width:44px;height:50px;opacity:.95;z-index:0;pointer-events:none}
+.mic-body{
+  position:relative;z-index:1;margin-left:6px;margin-top:56px;
+  width:100%;height:250px;border-radius:26px 26px 20px 20px;
+  background:linear-gradient(165deg,#3c4149 0%,#2a2e34 45%,#1d2126 100%);
+  box-shadow:
+    0 .6cqw 1.4cqw rgba(0,0,0,.6),
+    inset 0 1px 0 rgba(255,255,255,.18),
+    inset 0 -6px 14px rgba(0,0,0,.5);
+  transform:rotate(-3deg);
+  padding:10px 12px 14px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.mic-top{display:flex;justify-content:flex-end;color:#c9d1da;font-size:9px;letter-spacing:.16em;opacity:.65;font-weight:700}
+.mic-grille{display:flex;gap:5px;justify-content:center;padding:2px 4px 0}
+.mic-grille i{flex:1;height:44px;border-radius:6px;background:linear-gradient(180deg,#0d0f12,#23272c);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 0 rgba(0,0,0,.7)}
+.mic-keys{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px}
+.mk{
+  background:linear-gradient(180deg,#4b5159,#2f343b);border:0;border-radius:7px;
+  color:#dfe5ec;font-family:inherit;font-size:9.5px;font-weight:700;letter-spacing:.03em;
+  padding:7px 4px;cursor:pointer;box-shadow:0 2px 0 #14171b,inset 0 1px 0 rgba(255,255,255,.18);
+}
+.mk:active{transform:translateY(1px);box-shadow:0 0 0 #14171b,inset 0 1px 3px rgba(0,0,0,.5)}
+.mic-ptt{
+  margin-top:auto;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#3a4048,#242830);
+  color:#cfd6de;font-size:11px;font-weight:800;letter-spacing:.16em;cursor:pointer;user-select:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #12151a;
+  touch-action:none;
+}
+.mic-ptt:active{transform:translateY(2px);box-shadow:inset 0 2px 8px rgba(0,0,0,.6);color:var(--amber)}
+
+/* ---------- Karten unten ---------- */
+.lower{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;
+  min-width:0;
+}
+.card h2{margin:0 0 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.card h2 .count{color:#6d7987;letter-spacing:.04em;font-weight:600}
+.tasks{list-style:none;margin:0;padding:0;font-size:13px}
+.tasks li{display:flex;gap:9px;padding:4px 0;color:#c6d1de;line-height:1.35}
+.tasks .tick{color:#5a6674;width:14px;flex:0 0 14px}
+.tasks li.done{color:#8d9aab;text-decoration:line-through;text-decoration-color:rgba(141,154,171,.5)}
+.tasks li.done .tick{color:#4ec98a}
+.hint{margin:10px 0 0;font-size:11.5px;color:#6d7987;line-height:1.45}
+.status{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin:0;font-size:12.5px}
+.status>div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.045)}
+.status dt{color:#7f8b99;margin:0}
+.status dd{margin:0;color:#d7e0ea;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rxline{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:#b6c2d0;margin-bottom:10px}
+.bars{display:flex;gap:2px}
+.bars i{display:block;width:5px;height:12px;border-radius:1px;background:#222a33}
+.bars i.on{background:var(--amber)}
+.triggers{display:flex;flex-wrap:wrap;gap:6px}
+.trg{
+  background:#182028;border:1px solid var(--line);color:#b7c3d1;font:inherit;font-size:11.5px;
+  padding:5px 9px;border-radius:6px;cursor:pointer;
+}
+.trg:hover{border-color:rgba(255,255,255,.2);color:#fff}
+.trg.on{color:#0d1116;background:#3e4b5a;border-color:#4d5b6b}
+.trg.hot{color:#ffcd7a;border-color:rgba(255,180,63,.35)}
+.log{list-style:none;margin:0;padding:0;font-size:12px;max-height:150px;overflow:auto}
+.log li{display:flex;gap:9px;padding:3px 0;color:#a9b6c5;border-bottom:1px solid rgba(255,255,255,.04)}
+.log .t{color:#65727f;font-family:ui-monospace,Menlo,monospace;font-size:11px;flex:0 0 38px}
+.foot{color:#5d6875;font-size:11.5px;margin-top:20px;line-height:1.5}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
+  background:#f0ac25;color:#231803;font-size:13px;font-weight:600;
+  padding:9px 16px;border-radius:8px;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:50;
+  max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Ausschalten ---------- */
+.is-off .lcd{background:linear-gradient(170deg,#191b17,#101210);box-shadow:0 0 0 .38cqw #101317,0 0 0 .52cqw #454a52,inset 0 .3cqw 1.2cqw rgba(0,0,0,.6)}
+.is-off .scr{color:transparent}
+.is-off .led{background:#22262b}
+
+/* ---------- Responsiv ---------- */
+@media (max-width:860px){
+  .stage{grid-template-columns:1fr}
+  .mic{display:flex;justify-content:flex-end;height:auto;margin-top:-10px}
+  .mic-body{width:168px;height:210px;margin-top:0}
+  .cord{left:auto;right:130px;top:-30px;transform:scaleY(-1)}
+  .lower{grid-template-columns:1fr}
+  .status{grid-template-columns:1fr 1fr}
+  .helpbox{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .room{padding:14px 12px 40px}
+  h1{font-size:15px}
+  .radio{aspect-ratio:156.5/66.5}
+  .key{font-size:1.55cqw}
+  .status{grid-template-columns:1fr}
+}
+
+</style>
+</head>
+<body>
+<div class="room">
+
+  <header class="topbar">
+    <div class="hd-left">
+      <span class="logo">ICOM</span>
+      <h1>IC-M330GE <span class="sub">UKW-Seefunk · Simulator</span></h1>
+    </div>
+    <div class="hd-right">
+      <span id="mmi" class="chip mono">MMSI: —</span>
+      <button id="btn-mute" class="chip on" title="Ton ein/aus">Ton</button>
+      <button id="btn-help" class="chip">Tasten</button>
+      <button id="btn-reset" class="chip">Reset</button>
+    </div>
+  </header>
+
+  <div id="helpbox" class="helpbox" hidden>
+    <div class="helpcol">
+      <h3>Gerät</h3>
+      <table>
+        <tr><td>Drehknopf 1 s halten</td><td>Ein / Aus</td></tr>
+        <tr><td>Drehknopf drehen</td><td>Lautstärke</td></tr>
+        <tr><td>Drehknopf 1× drücken</td><td>VOL-Fenster</td></tr>
+        <tr><td>Drehknopf 2× drücken</td><td>SQL-Fenster</td></tr>
+        <tr><td>[16/C] kurz</td><td>Kanal 16</td></tr>
+        <tr><td>[16/C] 1 s</td><td>Anrufkanal</td></tr>
+        <tr><td>[◄] / [►]</td><td>Softkey-Seiten</td></tr>
+      </table>
+    </div>
+    <div class="helpcol">
+      <h3>Tastatur</h3>
+      <table>
+        <tr><td>↑ / ↓</td><td>Kanal bzw. Auswahl</td></tr>
+        <tr><td>← / →</td><td>Softkey-Seite / Cursor</td></tr>
+        <tr><td>Enter</td><td>[ENT]</td></tr>
+        <tr><td>Esc</td><td>[CLR] – zurück</td></tr>
+        <tr><td>M</td><td>[MENU]</td></tr>
+        <tr><td>Leertaste / P</td><td>PTT (halten)</td></tr>
+        <tr><td>Ziffern</td><td>Direkteingabe (MMSI, Position)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="stage">
+
+    <div class="radio" id="radio">
+      <div class="bezel">
+
+        <div class="grille"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+        <div class="brandline">
+          <span class="bl-icom">ICOM</span>
+          <span class="bl-model">VHF MARINE&nbsp;&nbsp;IC-M330</span>
+        </div>
+
+        <div class="lcd" id="lcd"><div class="scr" id="scr"></div></div>
+
+        <div class="softkeys">
+          <button class="skey" data-sk="0"></button>
+          <button class="skey" data-sk="1"></button>
+          <button class="skey" data-sk="2"></button>
+          <button class="skey" data-sk="3"></button>
+        </div>
+
+        <div class="dkey-wrap">
+          <div class="jack"><i></i></div>
+          <button class="dkey" id="distress-key" aria-label="DISTRESS">DISTRESS</button>
+          <div class="cap" id="cap" title="Schutzkappe anheben"><i></i></div>
+        </div>
+
+        <div class="keygrid">
+          <button class="key k-up" data-k="up" aria-label="Kanal aufwärts"><b>CH</b><span class="arr">▲</span></button>
+          <button class="key k-left" data-k="left" aria-label="links">◄</button>
+          <button class="key k-ent" data-k="ent" aria-label="Enter">ENT</button>
+          <button class="key k-right" data-k="right" aria-label="rechts">►</button>
+          <button class="key k-menu" data-k="menu" aria-label="Menü">MENU</button>
+          <button class="key k-down" data-k="down" aria-label="Kanal abwärts"><b>CH</b><span class="arr">▼</span></button>
+          <button class="key k-clr" data-k="clr" aria-label="Löschen">CLR</button>
+        </div>
+
+        <div class="volsql">VOL / SQL<span>PWR</span></div>
+        <div class="led" id="led"></div>
+
+        <button class="k16" data-k="ch16" aria-label="Kanal 16 / Anrufkanal">16/C</button>
+
+        <div class="knob-wrap">
+          <div class="knob" id="knob"></div>
+          <button class="knob-hit" id="knob-press" aria-label="Ein/Aus, Lautstärke, Squelch"></button>
+        </div>
+
+        <div class="badge">IC-M330GE</div>
+      </div>
+    </div>
+
+    <div class="mic" id="mic">
+      <svg class="cord" viewBox="0 0 44 50" aria-hidden="true">
+        <path d="M22 48 C 4 44, 40 38, 22 32 C 4 26, 40 20, 22 14 C 8 9, 30 4, 24 0"
+              fill="none" stroke="#0d0f12" stroke-width="7" stroke-linecap="round"/>
+        <path d="M22 48 C 4 44, 40 38, 22 32 C 4 26, 40 20, 22 14 C 8 9, 30 4, 24 0"
+              fill="none" stroke="#373d45" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <div class="mic-body">
+        <div class="mic-top"><span>ICOM</span></div>
+        <div class="mic-grille">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="mic-keys">
+          <button class="mk mk-hilo" data-k="hilo">HI/LO</button>
+          <button class="mk mk-up" data-k="micup">▲</button>
+          <button class="mk mk-down" data-k="micdown">▼</button>
+          <button class="mk mk-16" data-k="mic16">16/C</button>
+        </div>
+        <div class="mic-ptt" id="mic-ptt">PTT</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lower">
+    <section class="card">
+      <h2>Übungen <span class="count" id="task-count">0 / 6</span></h2>
+      <ul id="tasks" class="tasks"></ul>
+      <p class="hint">Das Gerät startet im Werkszustand – beim Einschalten wird die MMSI programmiert.</p>
+    </section>
+
+    <section class="card">
+      <h2>Status</h2>
+      <dl class="status">
+        <div><dt>Kanal</dt><dd id="i-ch">—</dd></div>
+        <div><dt>Name</dt><dd id="i-name">—</dd></div>
+        <div><dt>Senden</dt><dd id="i-tx">—</dd></div>
+        <div><dt>Empfangen</dt><dd id="i-rx">—</dd></div>
+        <div><dt>Leistung</dt><dd id="i-pwr">—</dd></div>
+        <div><dt>Squelch</dt><dd id="i-sql">—</dd></div>
+        <div><dt>Volume</dt><dd id="i-vol">—</dd></div>
+        <div><dt>Position</dt><dd id="i-pos">—</dd></div>
+        <div><dt>TAG</dt><dd id="i-tag">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Funkverkehr</h2>
+      <div class="rxline">
+        <span id="rx-who">kein Signal</span>
+        <div class="bars" id="rssi-bar"></div>
+      </div>
+      <div class="triggers">
+        <button class="trg" data-trig="traffic">Verkehr an</button>
+        <button class="trg" data-trig="individual">Individueller Anruf</button>
+        <button class="trg" data-trig="group">Gruppenanruf</button>
+        <button class="trg" data-trig="allships">Alle Schiffe</button>
+        <button class="trg" data-trig="test">Testanruf</button>
+        <button class="trg" data-trig="distress">Notalarm</button>
+        <button class="trg hot" data-trig="ack">Küstenstation antwortet</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Logbuch</h2>
+      <ul id="log" class="log"></ul>
+    </section>
+  </div>
+
+  <footer class="foot">
+    Simulation nach der Bedienungsanleitung IC-M330E/M330GE (A7420D-1EX). Kein echtes Funkgerät – es wird nichts gesendet.
+  </footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+
+
+
+
+<script>
+/* ============================================================
+   IC-M330GE Simulator – Datenmodell
+   Kanaltabelle: Icom IC-M330E/GE Bedienungsanleitung, S. 59/60
+   (Internationale Kanäle, INT)
+   ============================================================ */
+
+const CHANNELS = [
+  { n: '01', tx: 156.050, rx: 160.650, dup: 1, name: 'PORT OPS' },
+  { n: '02', tx: 156.100, rx: 160.700, dup: 1 },
+  { n: '03', tx: 156.150, rx: 160.750, dup: 1 },
+  { n: '04', tx: 156.200, rx: 160.800, dup: 1 },
+  { n: '05', tx: 156.250, rx: 160.850, dup: 1 },
+  { n: '06', tx: 156.300, rx: 156.300, name: 'SAFETY' },
+  { n: '07', tx: 156.350, rx: 160.950, dup: 1 },
+  { n: '08', tx: 156.400, rx: 156.400 },
+  { n: '09', tx: 156.450, rx: 156.450, name: 'CALLING' },
+  { n: '10', tx: 156.500, rx: 156.500, name: 'COMMERCIAL' },
+  { n: '11', tx: 156.550, rx: 156.550 },
+  { n: '12', tx: 156.600, rx: 156.600 },
+  { n: '13', tx: 156.650, rx: 156.650, low: 1, name: 'BRIDGE' },
+  { n: '14', tx: 156.700, rx: 156.700 },
+  { n: '15', tx: 156.750, rx: 156.750, low: 1, name: 'INTRASHIP' },
+  { n: '16', tx: 156.800, rx: 156.800, name: 'DISTRESS' },
+  { n: '17', tx: 156.850, rx: 156.850, low: 1, name: 'INTRASHIP' },
+  { n: '18', tx: 156.900, rx: 161.500, dup: 1 },
+  { n: '19', tx: 156.950, rx: 161.550, dup: 1 },
+  { n: '19A', tx: 156.950, rx: 156.950, code: '1019' },
+  { n: '19B', tx: 161.550, rx: 161.550, rxOnly: 1, code: '2019' },
+  { n: '20', tx: 157.000, rx: 161.600, dup: 1 },
+  { n: '20A', tx: 157.000, rx: 157.000, code: '1020' },
+  { n: '20B', tx: 161.600, rx: 161.600, rxOnly: 1, code: '2020' },
+  { n: '21', tx: 157.050, rx: 161.650, dup: 1 },
+  { n: '22', tx: 157.100, rx: 161.700, dup: 1 },
+  { n: '23', tx: 157.150, rx: 161.750, dup: 1 },
+  { n: '24', tx: 157.200, rx: 161.800, dup: 1 },
+  { n: '25', tx: 157.250, rx: 161.850, dup: 1 },
+  { n: '26', tx: 157.300, rx: 161.900, dup: 1 },
+  { n: '27', tx: 157.350, rx: 161.950, dup: 1 },
+  { n: '28', tx: 157.400, rx: 162.000, dup: 1 },
+  { n: '31', tx: 157.550, rx: 157.550, low: 1 },
+  { n: '60', tx: 156.025, rx: 160.625, dup: 1 },
+  { n: '61', tx: 156.075, rx: 160.675, dup: 1 },
+  { n: '62', tx: 156.125, rx: 160.725, dup: 1 },
+  { n: '63', tx: 156.175, rx: 160.775, dup: 1 },
+  { n: '64', tx: 156.225, rx: 160.825, dup: 1 },
+  { n: '65', tx: 156.275, rx: 160.875, dup: 1 },
+  { n: '66', tx: 156.325, rx: 160.925, dup: 1 },
+  { n: '67', tx: 156.375, rx: 156.375 },
+  { n: '68', tx: 156.425, rx: 156.425 },
+  { n: '69', tx: 156.475, rx: 156.475 },
+  { n: '70', tx: 156.525, rx: 156.525, dscOnly: 1, name: 'DSC' },
+  { n: '71', tx: 156.575, rx: 156.575 },
+  { n: '72', tx: 156.625, rx: 156.625, name: 'SHIP-SHIP' },
+  { n: '73', tx: 156.675, rx: 156.675 },
+  { n: '74', tx: 156.725, rx: 156.725 },
+  { n: '75', tx: 156.775, rx: 156.775, low: 1 },
+  { n: '76', tx: 156.825, rx: 156.825, low: 1 },
+  { n: '77', tx: 156.875, rx: 156.875, name: 'SHIP-SHIP' },
+  { n: '78', tx: 156.925, rx: 161.525, dup: 1 },
+  { n: '78A', tx: 156.925, rx: 156.925, code: '1078' },
+  { n: '78B', tx: 161.525, rx: 161.525, rxOnly: 1, code: '2078' },
+  { n: '79', tx: 156.975, rx: 161.575, dup: 1 },
+  { n: '79A', tx: 156.975, rx: 156.975, code: '1079' },
+  { n: '79B', tx: 161.575, rx: 161.575, rxOnly: 1, code: '2079' },
+  { n: '80', tx: 157.025, rx: 161.625, dup: 1 },
+  { n: '81', tx: 157.075, rx: 161.675, dup: 1 },
+  { n: '82', tx: 157.125, rx: 161.725, dup: 1 },
+  { n: '83', tx: 157.175, rx: 161.775, dup: 1 },
+  { n: '84', tx: 157.225, rx: 161.825, dup: 1 },
+  { n: '85', tx: 157.275, rx: 161.875, dup: 1 },
+  { n: '86', tx: 157.325, rx: 161.925, dup: 1 },
+  { n: '87', tx: 157.375, rx: 157.375 },
+  { n: '88', tx: 157.425, rx: 157.425 },
+  { n: 'M1', tx: 157.850, rx: 157.850, low: 1, code: '1037' },
+  { n: 'M2', tx: 161.425, rx: 161.425, low: 1, code: 'P4' }
+];
+
+const CH_ORDER = CHANNELS.map(c => c.n);
+const DEFAULT_TAGS = ['06', '09', '13', '16', '69'];
+const DEFAULT_CALL_CH = '09';
+
+/* Notalarm-Ursachen (Reihenfolge wie im Gerät) */
+const DISTRESS_NATURES = [
+  'Undesignated', 'Fire', 'Explosion', 'Flooding', 'Collision', 'Grounding',
+  'Capsizing', 'Sinking', 'Adrift', 'Abandoning ship', 'Piracy',
+  'Man Overboard', 'EPIRB'
+];
+
+const CALL_TYPES = ['Individual Call', 'Group Call', 'All Ships', 'Test Call'];
+const CATEGORIES = ['Routine', 'Safety', 'Urgency'];
+const AUTOACK_MODES = ['Auto (Able)', 'Auto (Unable)', 'Manual'];
+
+/* Vorprogrammierte DSC-Adressen (Simulation) */
+const ADDRESS_BOOK = [
+  { mmsi: '211000120', name: 'BREMERHAFEN' },
+  { mmsi: '211000250', name: 'CUXHAVEN' },
+  { mmsi: '211000311', name: 'WILHELMSHAVEN' },
+  { mmsi: '244660011', name: 'ANJA' },
+  { mmsi: '244660127', name: 'NORDSTERN' },
+  { mmsi: '244660204', name: 'LOTSE 3' }
+];
+const GROUP_BOOK = [
+  { mmsi: '023200000', name: 'FLOTTE NORD' }
+];
+
+/* Zeichensatz für die Namenseingabe */
+const CHARSET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -.';
+
+/* Funkverkehr-Simulation: Kanal -> Gesprächspartner */
+const TRAFFIC_SOURCES = [
+  { ch: '16', who: 'Küstenfunkstelle', p: 0.5, dur: [5, 9] },
+  { ch: '06', who: 'Yacht SEEKATZE', p: 0.4, dur: [4, 8] },
+  { ch: '09', who: 'Segelyacht CORSICA', p: 0.4, dur: [4, 7] },
+  { ch: '10', who: 'Binnenschiff RHEIN', p: 0.5, dur: [5, 10] },
+  { ch: '13', who: 'Brücke Km 42', p: 0.3, dur: [3, 6] },
+  { ch: '72', who: 'Motoryacht MÖWE', p: 0.6, dur: [5, 12] },
+  { ch: '77', who: 'Segelboot WINDROSE', p: 0.4, dur: [4, 8] },
+  { ch: '67', who: 'Hafenmeister', p: 0.3, dur: [4, 7] }
+];
+
+/* ============================================================
+   Audio-Engine (WebAudio, ohne externe Dateien)
+   ============================================================ */
+const Audio2 = (() => {
+  let ctx = null, master = null, ready = false;
+  let noiseBuf = null;
+  let hiss = null, hissGain = null;
+  let voiceSrc = null, voiceGain = null, voiceFilter = null, voiceTimer = null;
+  let alarmTimer = null, aquaNodes = null;
+
+  function ensure() {
+    if (ready) return true;
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) { return false; }
+    master = ctx.createGain();
+    master.gain.value = 0.6;
+    master.connect(ctx.destination);
+
+    // Rauschpuffer
+    const len = ctx.sampleRate * 2;
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+
+    // Grundrauschen (Empfänger)
+    hiss = ctx.createBufferSource();
+    hiss.buffer = noiseBuf; hiss.loop = true;
+    const hp = ctx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 1400; hp.Q.value = 0.6;
+    hissGain = ctx.createGain(); hissGain.gain.value = 0;
+    hiss.connect(hp); hp.connect(hissGain); hissGain.connect(master);
+    hiss.start();
+
+    // Sprachsimulation (gefiltertes Rauschen, amplitudenmoduliert)
+    voiceSrc = ctx.createBufferSource();
+    voiceSrc.buffer = noiseBuf; voiceSrc.loop = true;
+    voiceFilter = ctx.createBiquadFilter();
+    voiceFilter.type = 'bandpass'; voiceFilter.frequency.value = 900; voiceFilter.Q.value = 1.2;
+    const voiceFilter2 = ctx.createBiquadFilter();
+    voiceFilter2.type = 'bandpass'; voiceFilter2.frequency.value = 2400; voiceFilter2.Q.value = 2.5;
+    voiceGain = ctx.createGain(); voiceGain.gain.value = 0;
+    voiceSrc.connect(voiceFilter); voiceFilter.connect(voiceFilter2);
+    voiceFilter2.connect(voiceGain); voiceGain.connect(master);
+    voiceSrc.start();
+
+    ready = true;
+    return true;
+  }
+
+  function resume() {
+    if (!ensure()) return;
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+
+  function tone(freq, dur, type = 'square', gain = 0.10, when = 0) {
+    if (!ready) return;
+    const t0 = ctx.currentTime + when;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gain, t0 + 0.008);
+    g.gain.setValueAtTime(gain, t0 + Math.max(0.012, dur - 0.02));
+    g.gain.linearRampToValueAtTime(0, t0 + dur);
+    o.connect(g); g.connect(master);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+
+  return {
+    resume,
+    setVolume(level, muted) { // level 0..7
+      if (!ready) return;
+      master.gain.value = muted ? 0 : (level / 7) * 0.85;
+    },
+    key() { if (!ready) return; tone(2200, 0.03, 'square', 0.05); },
+    err() { if (!ready) return; tone(440, 0.10, 'square', 0.07); tone(440, 0.10, 'square', 0.07, 0.14); tone(440, 0.10, 'square', 0.07, 0.28); },
+    ok() { if (!ready) return; tone(1200, 0.06, 'square', 0.06); tone(1600, 0.08, 'square', 0.06, 0.07); },
+    countdown() { if (!ready) return; tone(880, 0.12, 'sine', 0.12, 0); tone(880, 0.12, 'sine', 0.12, 0.18); tone(880, 0.12, 'sine', 0.12, 0.36); tone(1320, 0.55, 'sine', 0.13, 0.55); },
+    txClick() { if (!ready) return; tone(320, 0.02, 'square', 0.05); },
+    pttOff() { if (!ready) return; tone(180, 0.03, 'square', 0.04); },
+
+    setHiss(on) {
+      if (!ready) return;
+      hissGain.gain.setTargetAtTime(on ? 0.035 : 0, ctx.currentTime, 0.05);
+    },
+    setVoice(on, strength = 1) {
+      if (!ready) return;
+      if (voiceTimer) { clearInterval(voiceTimer); voiceTimer = null; }
+      if (!on) { voiceGain.gain.setTargetAtTime(0, ctx.currentTime, 0.05); return; }
+      voiceFilter.frequency.setTargetAtTime(700 + Math.random() * 500, ctx.currentTime, 0.2);
+      const base = 0.16 * strength;
+      voiceGain.gain.setTargetAtTime(base * 0.4, ctx.currentTime, 0.05);
+      // Silbenrhythmus
+      voiceTimer = setInterval(() => {
+        if (!ready || !voiceGain) return;
+        const g = Math.random() < 0.22 ? 0.01 : base * (0.25 + Math.random() * 0.8);
+        voiceGain.gain.setTargetAtTime(g, ctx.currentTime, 0.04);
+        if (Math.random() < 0.15) voiceFilter.frequency.setTargetAtTime(600 + Math.random() * 900, ctx.currentTime, 0.15);
+      }, 110);
+    },
+
+    alarm(on) {
+      if (!ready) return;
+      if (alarmTimer) { clearInterval(alarmTimer); alarmTimer = null; }
+      if (!on) return;
+      const pattern = () => {
+        tone(2100, 0.16, 'sine', 0.13, 0);
+        tone(1500, 0.16, 'sine', 0.13, 0.2);
+        tone(2100, 0.16, 'sine', 0.13, 0.4);
+      };
+      pattern();
+      alarmTimer = setInterval(pattern, 1000);
+    },
+
+    aqua(on) {
+      if (!ready) return;
+      if (!on) {
+        if (aquaNodes) {
+          try { aquaNodes.o.stop(); aquaNodes.n.stop(); } catch (e) {}
+          aquaNodes = null;
+        }
+        return;
+      }
+      if (aquaNodes) return;
+      const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.value = 58;
+      lp.type = 'lowpass'; lp.frequency.value = 220;
+      g.gain.value = 0.0;
+      o.connect(lp); lp.connect(g); g.connect(master);
+      const n = ctx.createBufferSource(); n.buffer = noiseBuf; n.loop = true;
+      const nf = ctx.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 700;
+      const ng = ctx.createGain(); ng.gain.value = 0.25;
+      n.connect(nf); nf.connect(ng); ng.connect(g);
+      g.gain.setTargetAtTime(0.5, ctx.currentTime, 0.08);
+      o.start(); n.start();
+      const trem = setInterval(() => {
+        o.frequency.setTargetAtTime(45 + Math.random() * 40, ctx.currentTime, 0.08);
+      }, 120);
+      aquaNodes = { o, n, g, trem };
+    }
+  };
+})();
+
+/* ============================================================
+   IC-M330GE Simulator – Kernlogik
+   ============================================================ */
+
+/* ---------------- State ---------------- */
+const S = {
+  power: false,
+  mmsi: null,
+  atis: null,
+  ch: '16',
+  prevCh: '16',
+  callCh: DEFAULT_CALL_CH,
+  hi: true,
+  vol: 5,
+  sql: 3,
+  bl: 7,
+  contrast: 5,
+  skPage: 0,
+  screen: { t: 'stby' },
+  stack: [],
+  tags: new Set(DEFAULT_TAGS),
+  names: {},
+  settings: {
+    scanType: 'Priority Scan',
+    scanTimer: 'Off',
+    dualTri: 'Dualwatch',
+    chDisplay: '3 Digits',
+    chCloseup: 'On',
+    favOnMic: 'Off',
+    keyBeep: 'On',
+    utcOffset: 0,
+    autoAckInd: 'Auto (Able)',
+    autoAckPos: 'Auto (Able)',
+    autoAckPoll: 'Auto',
+    autoAckTest: 'Auto',
+    chAutoSW: 'Accept',
+    ch70sql: 3,
+    dataOutput: 'Off',
+    alarmSafety: true,
+    alarmRoutine: true,
+    alarmWarning: true,
+    alarmSelfTerm: true,
+    alarmDiscrete: true
+  },
+  scan: { active: false, paused: false, idx: 0, prio: 0 },
+  watch: null,
+  tx: false,
+  txStart: 0,
+  overlay: null,
+  overlayTimer: null,
+  aquaUntil: 0,
+  capOpen: false,
+  closeup: null,
+  closeupTimer: null,
+  rtUntil: 0,
+  gps: { valid: false, manual: false, lat: 42.4917, lon: 10.1925, fixAt: 0 },
+  dsc: {
+    draft: null,
+    state: 'idle',
+    txLog: [],
+    rxLog: [],
+    unread: false,
+    distress: null,
+    pending: null,
+    timers: []
+  },
+  userTagged: new Set(),
+  traffic: true,
+  muted: false,
+  events: []
+};
+
+/* ---------------- Helpers ---------------- */
+const $ = s => document.querySelector(s);
+const pad2 = n => String(n).padStart(2, '0');
+const chObj = n => CHANNELS.find(c => c.n === String(n)) || CHANNELS[0];
+const chIndex = n => CH_ORDER.indexOf(String(n));
+const isDscCh = n => String(n) === '70';
+const freq = f => f.toFixed(3);
+
+function chDisplayNum(n) {
+  if (S.settings.chDisplay === '4 Digits') {
+    const c = chObj(n);
+    return c.code || (String(n).length < 3 ? '10' + n : String(n));
+  }
+  return String(n);
+}
+function chName(n) {
+  if (S.names[n] !== undefined) return S.names[n];
+  return chObj(n).name || '';
+}
+function utcString(off) {
+  const d = new Date(Date.now() + off * 3600000);
+  return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+}
+function latString() {
+  const v = Math.abs(S.gps.lat), deg = Math.floor(v), min = (v - deg) * 60;
+  return deg + '\u00B0' + pad2(Math.floor(min)) + (S.gps.lat >= 0 ? 'N' : 'S');
+}
+function lonString() {
+  const v = Math.abs(S.gps.lon), deg = Math.floor(v), min = (v - deg) * 60;
+  return deg + '\u00B0' + pad2(Math.floor(min)) + (S.gps.lon >= 0 ? 'E' : 'W');
+}
+function logEvent(txt) {
+  S.events.unshift({ t: utcString(S.settings.utcOffset), txt });
+  S.events = S.events.slice(0, 40);
+  renderLog();
+}
+
+/* ---------------- Funkverkehr / RF ---------------- */
+const air = {}; // ch -> { until, strength, who }
+
+function carrierOn(ch) { const a = air[ch]; return !!a && a.until > Date.now(); }
+function strength(ch) { const a = air[ch]; return a && a.until > Date.now() ? a.strength : 0; }
+
+function spawnTraffic() {
+  if (!S.traffic || !S.power) return;
+  TRAFFIC_SOURCES.forEach(src => {
+    if (air[src.ch] && air[src.ch].until > Date.now()) return;
+    if (Math.random() < 0.012 * src.p) {
+      const d = src.dur[0] + Math.random() * (src.dur[1] - src.dur[0]);
+      air[src.ch] = { until: Date.now() + d * 1000, strength: 4 + Math.floor(Math.random() * 6), who: src.who };
+    }
+  });
+}
+
+function injectCarrier(ch, secs, who, st) {
+  air[ch] = { until: Date.now() + secs * 1000, strength: st || 7, who: who || 'Station' };
+}
+
+function rxChannel() {
+  if (S.scan.active && !S.scan.paused) return S.ch;
+  if (S.watch) {
+    if (carrierOn('16')) return '16';
+    if (S.watch === 'TW' && carrierOn(S.callCh)) return S.callCh;
+  }
+  return S.ch;
+}
+function busy() {
+  if (!S.power) return false;
+  const c = rxChannel();
+  return carrierOn(c) && strength(c) >= S.sql;
+}
+
+/* ---------------- Screen-Handling ---------------- */
+function scr(o) { return Object.assign({ t: 'scr', rows: [], sk: [], sel: 0, title: '' }, o); }
+
+function setScreen(s, push) {
+  if (push !== false && S.screen && S.screen.t === 'scr') S.stack.push(S.screen);
+  S.screen = s;
+  render();
+}
+function back() {
+  if (S.stack.length) { S.screen = S.stack.pop(); render(); }
+  else { toStby(); }
+}
+function toStby() {
+  S.screen = { t: 'stby' };
+  S.stack = [];
+  render();
+}
+
+/* ---------------- Softkeys ---------------- */
+function skDefs() {
+  return [
+    { l: 'DISTRESS', fn: distressEntry, cls: 'red' },
+    { l: 'OTHER DSC', fn: () => otherDsc() },
+    { l: 'SCAN', fn: toggleScan },
+    { l: S.settings.dualTri === 'Tri-watch' ? 'TW' : 'DW', fn: toggleWatch },
+    { l: 'HI/LO', fn: togglePower },
+    { l: 'CHAN', fn: chanKey },
+    { l: 'AQUA', fn: aquaKey },
+    { l: 'TAG', fn: toggleTag },
+    { l: 'NAME', fn: nameEdit },
+    { l: 'BKLT', fn: backlightKey },
+    { l: 'LOG', fn: logEntry }
+  ];
+}
+function currentSoftkeys() {
+  if (S.screen.t === 'stby') {
+    const all = skDefs();
+    return all.slice(S.skPage * 4, S.skPage * 4 + 4);
+  }
+  return S.screen.sk || [];
+}
+
+/* ---------------- Aktionen ---------------- */
+function beep() { if (S.settings.keyBeep === 'On') Audio2.key(); }
+
+function togglePower() {
+  if (!S.power) {
+    S.power = true;
+    S.gps.fixAt = Date.now() + 6000;
+    S.gps.valid = false;
+    Audio2.resume();
+    Audio2.countdown();
+    if (!S.mmsi) {
+      setScreen(scr({
+        title: 'MMSI',
+        rows: [
+          { l: 'Push [ENT] to', cls: 'xl' },
+          { l: 'Register your MMSI', cls: 'xl' }
+        ],
+        onEnt: mmsiInput,
+        sk: [{ l: 'ENT', fn: mmsiInput }, { l: 'SKIP', fn: () => { toStby(); logEvent('MMSI nicht programmiert – DSC gesperrt'); } }]
+      }));
+    } else {
+      toStby();
+      logEvent('Gerät eingeschaltet');
+    }
+  } else {
+    powerOff();
+  }
+}
+function powerOff() {
+  S.power = false; S.tx = false; S.scan.active = false; S.watch = null;
+  S.aquaUntil = 0; Audio2.aqua(false); Audio2.alarm(false); Audio2.setVoice(false); Audio2.setHiss(false);
+  S.screen = { t: 'stby' }; S.stack = [];
+  dscClearTimers();
+  render();
+}
+
+function channelStep(dir) {
+  if (!S.power) return;
+  if (S.scan.active || S.watch) { stopScan(); stopWatch(); }
+  let i = chIndex(S.ch);
+  do { i = (i + dir + CH_ORDER.length) % CH_ORDER.length; } while (isDscCh(CH_ORDER[i]));
+  setChannel(CH_ORDER[i]);
+}
+function setChannel(n) {
+  if (String(n) !== String(S.ch)) S.prevCh = S.ch;
+  S.ch = String(n);
+  if (carrierOn(S.ch) || S.tx) S.rtUntil = Date.now() + 3000;
+  if (S.settings.chCloseup === 'On' && chName(S.ch)) {
+    S.closeup = S.ch;
+    clearTimeout(S.closeupTimer);
+    S.closeupTimer = setTimeout(() => { S.closeup = null; render(); }, 2200);
+  }
+  beep();
+  render();
+}
+function chanKey() {
+  if (S.ch === '16' || S.ch === S.callCh) { setChannel(S.prevCh); return; }
+  setChannel(S.prevCh);
+}
+function togglePower25() {
+  const c = chObj(S.ch);
+  if (c.low || c.rxOnly) { Audio2.err(); return; }
+  S.hi = !S.hi; beep(); render();
+}
+function toggleTag() {
+  if (S.tags.has(S.ch)) S.tags.delete(S.ch); else { S.tags.add(S.ch); S.userTagged.add(S.ch); }
+  beep(); render();
+}
+function toggleWatch() {
+  if (S.watch) { stopWatch(); return; }
+  if (S.scan.active) stopScan();
+  S.watch = S.settings.dualTri === 'Tri-watch' ? 'TW' : 'DW';
+  beep(); render();
+  logEvent('Zweikanalwache auf CH ' + S.ch + ' gestartet');
+}
+function stopWatch() { if (S.watch) { S.watch = null; beep(); render(); } }
+
+function toggleScan() {
+  if (S.scan.active) { stopScan(); return; }
+  if (S.watch) stopWatch();
+  if (!S.tags.size) { Audio2.err(); toast('Keine TAG-Kanäle'); return; }
+  S.closeup = null;
+  S.scan.active = true; S.scan.paused = false; S.scan.idx = 0; S.scan.prio = 0;
+  beep();
+  logEvent(S.settings.scanType + ' gestartet');
+  render();
+}
+function stopScan() { S.scan.active = false; S.scan.paused = false; beep(); render(); }
+
+function aquaKey() {
+  if (Date.now() < S.aquaUntil) return;
+  S.aquaUntil = Date.now() + 10000;
+  Audio2.aqua(true);
+  setTimeout(() => Audio2.aqua(false), 10000);
+  render();
+}
+
+function backlightKey() {
+  const opts = ['7', '6', '5', '4', '3', '2', '1', 'OFF'];
+  setScreen(scr({
+    title: 'BACKLIGHT',
+    rows: opts.map(o => ({ l: 'Level ' + o, r: String(S.bl) === o ? '\u25CF' : '', act: () => { S.bl = o === 'OFF' ? 0 : +o; back(); } })),
+    sel: Math.max(0, opts.indexOf(String(S.bl))),
+    sk: [{ l: 'EXIT', fn: toStby }]
+  }));
+}
+
+/* ---------------- Eingabe-Screens ---------------- */
+function inputScreen(title, val, cs, opts) {
+  const o = opts || {};
+  return scr({
+    title,
+    input: true,
+    rows: [{ l: o.label || '', val, cs, cur: 0, edit: true }],
+    sk: [{ l: 'FIN', fn: () => o.onFin(currentVal()) }, { l: 'EXIT', fn: () => back() }]
+  });
+}
+function currentVal() { return S.screen.rows[S.screen.sel].val; }
+function setVal(v) { S.screen.rows[S.screen.sel].val = v; }
+
+function mmsiInput() {
+  setScreen(inputScreen('MMSI INPUT', '-'.repeat(9), '0123456789', {
+    onFin: v => {
+      if (!/^[1-9]\d{8}$/.test(v)) { Audio2.err(); toast('MMSI: 9 Ziffern, erste 1–9'); return; }
+      if (S._mmsiFirst && S._mmsiFirst !== v) {
+        Audio2.err(); toast('Eingaben stimmen nicht überein');
+        S._mmsiFirst = null; back(); return;
+      }
+      if (!S._mmsiFirst) {
+        S._mmsiFirst = v;
+        setScreen(inputScreen('CONFIRM MMSI', '-'.repeat(9), '0123456789', {
+          onFin: v2 => {
+            if (v2 !== S._mmsiFirst) { Audio2.err(); toast('Eingaben stimmen nicht überein'); S._mmsiFirst = null; toStby(); return; }
+            S.mmsi = v2; S._mmsiFirst = null;
+            Audio2.ok();
+            setScreen(scr({ title: '', rows: [{ l: 'MMSI Successfully', cls: 'xl' }, { l: 'Registered', cls: 'xl' }], sk: [] }), false);
+            setTimeout(toStby, 1800);
+            logEvent('MMSI ' + S.mmsi + ' registriert');
+          }
+        }), false);
+      }
+    }
+  }));
+}
+
+/* ---------------- Menü ---------------- */
+function row(l, act, r, cls) { return { l, act, r: r || '', cls: cls || '' }; }
+function pick(title, options, cur, apply) {
+  const rows = options.map(o => ({
+    l: o,
+    r: o === cur ? '\u25CF' : '',
+    act: () => { apply(o); back(); }
+  }));
+  setScreen(scr({ title, rows, sel: Math.max(0, options.indexOf(cur)), sk: [{ l: 'EXIT', fn: back }] }));
+}
+function menuMain() {
+  setScreen(scr({
+    title: 'MENU',
+    rows: [
+      row('Distress', distressEdit),
+      row('Other DSC', () => otherDsc()),
+      row('DSC Log', logMenu),
+      row('Radio Settings', radioSettings),
+      row('Configuration', configuration),
+      row('DSC Settings', dscSettings),
+      row('GPS', gpsView),
+      row('Radio Info', radioInfo)
+    ],
+    sk: [{ l: 'EXIT', fn: toStby }]
+  }));
+}
+
+function radioSettings() {
+  setScreen(scr({
+    title: 'RADIO SETTINGS',
+    rows: [
+      row('Scan Type', () => pick('SCAN TYPE', ['Normal Scan', 'Priority Scan'], S.settings.scanType, v => S.settings.scanType = v), S.settings.scanType.replace(' Scan', '')),
+      row('Scan Timer', () => pick('SCAN TIMER', ['Off', 'On'], S.settings.scanTimer, v => S.settings.scanTimer = v), S.settings.scanTimer),
+      row('Dual/Tri-watch', () => pick('DUAL/TRI-WATCH', ['Dualwatch', 'Tri-watch'], S.settings.dualTri, v => S.settings.dualTri = v), S.settings.dualTri === 'Dualwatch' ? 'Dualwatch' : 'Tri-watch'),
+      row('Channel Group', () => pick('CHANNEL GROUP', ['INT', 'DSC'], 'INT', v => {
+        if (v === 'DSC') { toast('DSC-Gruppe nur mit Händlerprogrammierung'); }
+      }), 'INT'),
+      row('Call Channel', () => channelPicker('CALL CHANNEL', S.callCh, v => { S.callCh = v; }), 'CH ' + S.callCh),
+      row('FAV Settings', favSettings),
+      row('FAV on MIC', () => pick('FAV ON MIC', ['Off', 'On'], S.settings.favOnMic, v => S.settings.favOnMic = v), S.settings.favOnMic),
+      row('CH Display', () => { pick('CH DISPLAY', ['3 Digits', '4 Digits'], S.settings.chDisplay, v => S.settings.chDisplay = v); }, S.settings.chDisplay),
+      row('CH Close-up', () => pick('CH CLOSE-UP', ['On', 'Off'], S.settings.chCloseup, v => S.settings.chCloseup = v), S.settings.chCloseup)
+    ],
+    sk: [{ l: 'BACK', fn: back }, { l: 'EXIT', fn: toStby }]
+  }));
+}
+function channelPicker(title, cur, apply) {
+  const rows = CH_ORDER.filter(n => !isDscCh(n)).map(n => ({
+    l: 'CH ' + n + (chName(n) ? '  ' + chName(n) : ''),
+    r: n === cur ? '\u25CF' : '',
+    act: () => { apply(n); back(); }
+  }));
+  setScreen(scr({ title, rows, sel: Math.max(0, chIndex(cur)), sk: [{ l: 'BACK', fn: back }] }));
+}
+function favSettings() {
+  setScreen(scr({
+    title: 'FAV SETTINGS',
+    rows: [
+      row('Set All Channels', () => { S.tags = new Set(CH_ORDER.filter(n => !isDscCh(n))); back(); }, '', ''),
+      row('Clear All Channels', () => { S.tags.clear(); back(); }),
+      row('Set Default', () => { S.tags = new Set(DEFAULT_TAGS); back(); })
+    ],
+    sk: [{ l: 'BACK', fn: back }]
+  }));
+}
+function configuration() {
+  setScreen(scr({
+    title: 'CONFIGURATION',
+    rows: [
+      row('Backlight', () => backlightKey(), S.bl ? String(S.bl) : 'Off'),
+      row('Display Contrast', () => pick('CONTRAST', ['1', '2', '3', '4', '5', '6', '7', '8'], String(S.contrast), v => S.contrast = +v), String(S.contrast)),
+      row('Key Beep', () => pick('KEY BEEP', ['On', 'Off'], S.settings.keyBeep, v => S.settings.keyBeep = v), S.settings.keyBeep),
+      row('Key Assignment', keyAssignment),
+      row('UTC Offset', () => utcPicker(), offsetLabel()),
+      row('Inactivity Timer', () => pick('INACTIVITY TIMER', ['10 min', '15 min', 'Off'], '10 min', () => {}), '10 min'),
+      row('GPS', gpsSettings)
+    ],
+    sk: [{ l: 'BACK', fn: back }, { l: 'EXIT', fn: toStby }]
+  }));
+}
+function offsetLabel() {
+  const off = S.settings.utcOffset;
+  return (off >= 0 ? '+' : '\u2212') + pad2(Math.abs(off)) + ':00';
+}
+function utcPicker() {
+  const opts = [];
+  for (let h = -12; h <= 12; h++) opts.push((h >= 0 ? '+' : '\u2212') + pad2(Math.abs(h)) + ':00');
+  pick('UTC OFFSET', opts, offsetLabel(), v => {
+    S.settings.utcOffset = v.startsWith('+') ? +v.slice(1, 3) : -(+v.slice(1, 3));
+  });
+}
+function gpsSettings() {
+  setScreen(scr({
+    title: 'GPS',
+    rows: [
+      row('GPS', () => pick('GPS', ['Always On', 'On'], 'Always On', () => {}), 'Always On'),
+      row('GLONASS', () => pick('GLONASS', ['On', 'Off'], 'On', () => {}), 'On'),
+      row('SBAS', () => pick('SBAS', ['On', 'Off'], 'Off', () => {}), 'Off')
+    ],
+    sk: [{ l: 'BACK', fn: back }]
+  }));
+}
+function keyAssignment() {
+  const all = skDefs();
+  const rows = all.map((s, i) => row('Softkey ' + (i + 1), null, s.l));
+  setScreen(scr({ title: 'KEY ASSIGNMENT', rows, sk: [{ l: 'BACK', fn: back }] }));
+}
+function dscSettings() {
+  setScreen(scr({
+    title: 'DSC SETTINGS',
+    rows: [
+      row('Position Input', positionInput, S.gps.manual ? 'MAN' : 'GPS'),
+      row('Individual ID', () => idList(ADDRESS_BOOK, 'INDIVIDUAL ID', false)),
+      row('Group ID', () => idList(GROUP_BOOK, 'GROUP ID', true)),
+      row('Auto ACK', autoAckMenu),
+      row('CH Auto SW', () => pick('CH AUTO SW', ['Accept', 'Ignore', 'Manual'], S.settings.chAutoSW, v => S.settings.chAutoSW = v), S.settings.chAutoSW),
+      row('Data Output', () => pick('DATA OUTPUT', ['Off', 'All Stations', 'Stations List'], S.settings.dataOutput, v => S.settings.dataOutput = v), S.settings.dataOutput),
+      row('Alarm Status', alarmStatusMenu),
+      row('CH 70 SQL Level', () => pick('CH 70 SQL', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Open'], String(S.settings.ch70sql), v => S.settings.ch70sql = v), String(S.settings.ch70sql)),
+      row('Self-Test', dscSelfTest)
+    ],
+    sk: [{ l: 'BACK', fn: back }, { l: 'EXIT', fn: toStby }]
+  }));
+}
+function autoAckMenu() {
+  setScreen(scr({
+    title: 'AUTO ACK',
+    rows: [
+      row('Individual ACK', () => pick('INDIVIDUAL ACK', AUTOACK_MODES, S.settings.autoAckInd, v => S.settings.autoAckInd = v), S.settings.autoAckInd),
+      row('Position ACK', () => pick('POSITION ACK', ['Auto (Able)', 'Manual'], S.settings.autoAckPos, v => S.settings.autoAckPos = v), S.settings.autoAckPos),
+      row('Polling ACK', () => pick('POLLING ACK', ['Auto', 'Manual'], S.settings.autoAckPoll, v => S.settings.autoAckPoll = v), S.settings.autoAckPoll),
+      row('Test ACK', () => pick('TEST ACK', ['Auto', 'Manual'], S.settings.autoAckTest, v => S.settings.autoAckTest = v), S.settings.autoAckTest)
+    ],
+    sk: [{ l: 'BACK', fn: back }]
+  }));
+}
+function alarmStatusMenu() {
+  const keys = [['Safety', 'alarmSafety'], ['Routine', 'alarmRoutine'], ['Warning', 'alarmWarning'], ['Self-Terminate', 'alarmSelfTerm'], ['Discrete', 'alarmDiscrete']];
+  setScreen(scr({
+    title: 'ALARM STATUS',
+    rows: keys.map(([l, k]) => row(l, () => { S.settings[k] = !S.settings[k]; back(); }, S.settings[k] ? 'On' : 'Off')),
+    sk: [{ l: 'BACK', fn: back }]
+  }));
+}
+function dscSelfTest() {
+  setScreen(scr({ title: 'SELF-TEST', rows: [{ l: 'Testing...', cls: 'xl' }], sk: [] }));
+  setTimeout(() => {
+    setScreen(scr({ title: 'SELF-TEST', rows: [{ l: 'DSC Self Test', cls: 'l' }, { l: 'Result   OK', cls: 'xl' }], sk: [{ l: 'OK', fn: back }] }), false);
+    Audio2.ok();
+  }, 1400);
+}
+function radioInfo() {
+  setScreen(scr({
+    title: 'RADIO INFO',
+    rows: [
+      { l: 'MMSI', r: S.mmsi || 'Not Registered' },
+      { l: 'ATIS ID', r: S.atis || 'Not Registered' },
+      { l: 'Version', r: 'SW 1.02' },
+      { l: 'GPS', r: 'Ver. 1.00' }
+    ],
+    sk: [{ l: 'BACK', fn: back }]
+  }));
+}
+function gpsView() {
+  setScreen(scr({
+    title: 'GPS',
+    rows: [
+      { l: 'LAT', r: S.gps.valid || S.gps.manual ? latString() : 'NO POS' },
+      { l: 'LON', r: S.gps.valid || S.gps.manual ? lonString() : 'NO POS' },
+      { l: 'UTC', r: S.gps.valid || S.gps.manual ? utcString(S.settings.utcOffset) : 'NO TIME' }
+    ],
+    sk: [{ l: 'BACK', fn: back }]
+  }));
+}
+
+/* Positions-Eingabe */
+function positionInput() {
+  const lat = S.gps.lat.toFixed(4), lon = S.gps.lon.toFixed(4);
+  setScreen(scr({
+    title: 'POSITION INPUT',
+    input: true,
+    rows: [
+      { l: 'LAT', val: lat, cs: '0123456789.', cur: 0, edit: true },
+      { l: 'LON', val: lon, cs: '0123456789.', cur: 0, edit: true },
+      { l: 'UTC', val: utcString(S.settings.utcOffset), cs: '0123456789:', cur: 0, edit: true }
+    ],
+    sel: 0,
+    sk: [{ l: 'FIN', fn: () => {
+      const v = S.screen.rows;
+      S.gps.lat = parseFloat(v[0].val) || 0;
+      S.gps.lon = parseFloat(v[1].val) || 0;
+      if (S.gps.lat < 0) {} // Vorzeichen entfällt bei Dezimal-Eingabe
+      S.gps.manual = true; S.gps.valid = false;
+      S.gps.manualAt = Date.now();
+      logEvent('Position manuell gesetzt');
+      toStby();
+    } }, { l: 'EXIT', fn: back }]
+  }));
+}
+
+/* ID-Listen */
+function idList(list, title, isGroup) {
+  const rows = list.map(e => row(e.name, () => idEntry(e, title, isGroup), e.mmsi));
+  rows.push(row('ADD', () => idEntry({ mmsi: '', name: '' }, title, isGroup), ''));
+  setScreen(scr({ title, rows, sel: 0, sk: [{ l: 'BACK', fn: back }] }));
+}
+function idEntry(entry, title, isGroup) {
+  setScreen(scr({
+    title: title + ' ID',
+    rows: [
+      { l: 'MMSI', r: entry.mmsi || '---------' },
+      { l: 'Name', r: entry.name || '----------' }
+    ],
+    sk: [{ l: 'BACK', fn: back }]
+  }));
+}
+
+/* ---------------- DSC: Senden ---------------- */
+function otherDsc() {
+  if (!S.mmsi) { Audio2.err(); toast('Keine MMSI programmiert'); return; }
+  if (!S.dsc.draft) S.dsc.draft = { type: 'Individual Call', addr: '', addrName: '', cat: 'Routine', ch: '72' };
+  const d = S.dsc.draft;
+  setScreen(scr({
+    title: 'OTHER DSC',
+    rows: [
+      row('Type', () => pick('MESSAGE TYPE', CALL_TYPES, d.type, v => { d.type = v; }), d.type.replace(' Call', '')),
+      row('Address', () => addressPick(), d.addrName || d.addr || '- - -'),
+      row('Category', () => pick('CATEGORY', CATEGORIES, d.cat, v => d.cat = v), d.cat),
+      row('Channel', () => channelPicker('CHANNEL', d.ch, v => d.ch = v), 'CH ' + d.ch)
+    ],
+    sk: [{ l: 'CALL', fn: sendOtherDsc }, { l: 'EXIT', fn: toStby }]
+  }));
+}
+function addressPick() {
+  const d = S.dsc.draft;
+  const opts = ADDRESS_BOOK.map(e => e.mmsi + '  ' + e.name)
+    .concat(GROUP_BOOK.map(e => e.mmsi + '  ' + e.name))
+    .concat(['Manual Input']);
+  const cur = d.addr ? d.addr + '  ' + (d.addrName || '') : '';
+  setScreen(scr({
+    title: 'ADDRESS',
+    rows: opts.map(o => row(o, () => {
+      if (o === 'Manual Input') {
+        setScreen(inputScreen('ADDRESS INPUT', '-'.repeat(9), '0123456789', {
+          onFin: v => {
+            if (!/^\d{9}$/.test(v)) { Audio2.err(); toast('9 Ziffern erforderlich'); return; }
+            S.dsc.draft.addr = v; S.dsc.draft.addrName = '';
+            back(); back();
+          }
+        }));
+      } else {
+        const m = o.slice(0, 9);
+        const found = ADDRESS_BOOK.concat(GROUP_BOOK).find(e => e.mmsi === m);
+        S.dsc.draft.addr = m;
+        S.dsc.draft.addrName = found ? found.name : '';
+        back();
+      }
+    }, o.startsWith(cur.slice(0, 9)) && cur ? '\u25CF' : '')),
+    sk: [{ l: 'BACK', fn: back }]
+  }));
+}
+
+function sendOtherDsc() {
+  const d = S.dsc.draft;
+  if (!d.addr) { Audio2.err(); toast('Keine Adresse gewählt'); return; }
+  if (d.type !== 'Individual Call' && d.type !== 'Test Call' && !d.addr.startsWith('0')) {
+    Audio2.err(); toast('Gruppen-ID beginnt mit 0'); return;
+  }
+  dscClearTimers();
+  const txEntry = { type: d.type, to: d.addrName || d.addr, mmsi: d.addr, ch: d.ch, cat: d.cat, t: utcString(S.settings.utcOffset) };
+  S.dsc.txLog.unshift(txEntry); S.dsc.txLog = S.dsc.txLog.slice(0, 30);
+
+  const label = d.type.replace(' Call', '') + ' Call';
+  setScreen(scr({ title: 'DSC', rows: [{ l: 'Transmitting', cls: 'xl' }, { l: label, cls: 'xl' }], sk: [] }), false);
+  logEvent('DSC ' + label + ' an ' + (d.addrName || d.addr));
+
+  S.dsc.timers.push(setTimeout(() => {
+    if (d.type === 'Test Call') {
+      setScreen(scr({ title: 'DSC', rows: [{ l: 'Transmitting', cls: 'xl' }, { l: 'Test Call', cls: 'xl' }], sk: [] }), false);
+      S.dsc.timers.push(setTimeout(() => {
+        if (S.settings.autoAckTest === 'Auto') return;
+      }, 100));
+    }
+    // warten auf ACK
+    setScreen(scr({
+      title: 'DSC',
+      rows: [
+        { l: 'Waiting for ACK', cls: 'xl blink' },
+        { l: d.addrName || d.addr, cls: 'l' },
+        { l: 'CH ' + d.ch + '   ' }, { l: d.cat }
+      ],
+      sk: [{ l: 'CANCEL', fn: () => { dscClearTimers(); toStby(); logEvent('DSC-Anruf abgebrochen'); } }]
+    }), false);
+
+    // Partner antwortet
+    const reply = 5000 + Math.random() * 4000;
+    S.dsc.timers.push(setTimeout(() => {
+      Audio2.alarm(true);
+      const okAck = d.type !== 'Test Call' || true;
+      const entry = { type: 'Individual ACK', from: d.addrName || d.addr, mmsi: d.addr, ch: d.ch, t: utcString(S.settings.utcOffset), unread: true };
+      S.dsc.rxLog.unshift(entry); S.dsc.unread = true;
+      setScreen(scr({
+        title: 'INDIVIDUAL ACK',
+        rows: [
+          { l: 'Able to comply', cls: 'xl' },
+          { l: d.addrName || d.addr, cls: 'l' },
+          { l: 'Voice CH ' + d.ch, cls: 'l' }
+        ],
+        sk: [{ l: 'ALARM OFF', fn: stopAlarm, cls: 'hot' }, { l: 'STBY', fn: () => { stopAlarm(); setChannel(d.ch === '70' ? '16' : d.ch); toStby(); } }]
+      }), false);
+      logEvent('ACK von ' + (d.addrName || d.addr) + ' – Sprachkanal CH ' + d.ch);
+      checkScenarios();
+    }, reply));
+  }, 2200));
+}
+
+/* ---------------- DSC: Notalarm ---------------- */
+function distressEntry() {
+  if (!S.mmsi) { Audio2.err(); toast('Keine MMSI programmiert'); return; }
+  S.capOpen = true;
+  S.dsc.draftNature = S.dsc.draftNature || 'Undesignated';
+  distressEdit();
+}
+function distressEdit() {
+  setScreen(scr({
+    title: 'DISTRESS',
+    rows: [
+      { l: 'Nature', r: S.dsc.draftNature, cls: 'sel' },
+      { l: 'Position', r: (S.gps.valid || S.gps.manual) ? latString() + '  ' + lonString() : '--', act: positionInput },
+      { l: 'UTC', r: (S.gps.valid || S.gps.manual) ? utcString(S.settings.utcOffset) : '--:--' },
+      { l: 'Hold [DISTRESS] 3 sec. to send', cls: 'dim' }
+    ],
+    sel: 0,
+    sk: [
+      { l: 'NATURE', fn: () => pick('NATURE OF DISTRESS', DISTRESS_NATURES, S.dsc.draftNature, v => S.dsc.draftNature = v) },
+      { l: 'POS', fn: positionInput },
+      { l: 'EXIT', fn: toStby }
+    ]
+  }));
+  S.distressArmed = true;
+}
+
+function sendDistress(quick) {
+  dscClearTimers();
+  const nature = quick ? 'Undesignated' : (S.dsc.draftNature || 'Undesignated');
+  S.dsc.distress = { active: true, nature, acked: false, repeatAt: Date.now() + 15000, everFired: true };
+  S.dsc.capOpen = false;
+  const entry = { type: 'Distress', to: 'All Stations', mmsi: 'ALL', ch: '16', nature, t: utcString(S.settings.utcOffset) };
+  S.dsc.txLog.unshift(entry);
+  logEvent('NOTALARM gesendet (CH 70) – ' + nature);
+
+  setScreen(scr({ title: 'DISTRESS', rows: [{ l: 'Transmitting', cls: 'xl' }, { l: 'Distress Alert', cls: 'xl' }], sk: [] }), false);
+
+  S.dsc.timers.push(setTimeout(() => {
+    setScreen(scr({
+      title: 'DISTRESS',
+      rows: [
+        { l: 'Waiting for ACK', cls: 'xl blink' },
+        { l: nature, cls: 'l' },
+        { l: (S.gps.valid || S.gps.manual) ? latString() + ' ' + lonString() : 'NO POSITION', cls: 'l' },
+        { l: 'Repeat in 00:15', cls: 'dim', rid: 'repeat' }
+      ],
+      sk: [
+        { l: 'CANCEL', fn: distressCancel },
+        { l: 'RESEND', fn: () => sendDistress(false) },
+        { l: 'PAUSE', fn: () => { if (S.dsc.distress) S.dsc.distress.paused = true; toast('Wiederholung pausiert'); } },
+        { l: 'INFO', fn: distressInfo }
+      ]
+    }), false);
+    checkScenarios();
+  }, 2600));
+
+  // Wiederholung alle ~15 s (real 3,5–4,5 min)
+  const repeat = () => {
+    if (!S.dsc.distress || !S.dsc.distress.active || S.dsc.distress.acked) return;
+    if (!S.dsc.distress.paused) { Audio2.countdown(); }
+    S.dsc.timers.push(setTimeout(repeat, 15000));
+  };
+  S.dsc.timers.push(setTimeout(repeat, 15000));
+}
+
+function distressAck(from) {
+  if (!S.dsc.distress) S.dsc.distress = { active: true, nature: 'Undesignated', everFired: true };
+  S.dsc.distress.acked = true;
+  Audio2.alarm(true);
+  const entry = { type: 'Distress ACK', from: from || 'Küstenfunkstelle', mmsi: '211000120', t: utcString(S.settings.utcOffset), unread: true };
+  S.dsc.rxLog.unshift(entry); S.dsc.unread = true;
+  setChannel('16');
+  setScreen(scr({
+    title: 'DISTRESS ACK',
+    rows: [
+      { l: 'Distress ACK', cls: 'xl' },
+      { l: (from || 'RESCUE COORDINATION'), cls: 'l' },
+      { l: 'CH 16 selected', cls: 'l' }
+    ],
+    sk: [
+      { l: 'ALARM OFF', fn: stopAlarm, cls: 'hot' },
+      { l: 'STBY', fn: () => { stopAlarm(); toStby(); } },
+      { l: 'HIST', fn: distressInfo },
+      { l: 'INFO', fn: distressInfo }
+    ]
+  }), false);
+  logEvent('Notalarm-Bestätigung empfangen');
+  checkScenarios();
+}
+function distressInfo() {
+  const d = S.dsc.distress || {};
+  setScreen(scr({
+    title: 'DISTRESS INFO',
+    rows: [
+      { l: 'Nature', r: d.nature || '-' },
+      { l: 'Position', r: latString() + ' ' + lonString() },
+      { l: 'UTC', r: utcString(S.settings.utcOffset) },
+      { l: 'Nature of distress / position / time', cls: 'dim' }
+    ],
+    sk: [{ l: 'BACK', fn: back }]
+  }));
+}
+function distressCancel() {
+  setScreen(scr({
+    title: 'DISTRESS CANCEL',
+    rows: [
+      { l: 'Transmit Distress', cls: 'l' },
+      { l: 'Cancel?', cls: 'l' },
+      { l: 'Send cancel if sent by mistake.', cls: 'dim' }
+    ],
+    sk: [{ l: 'CONTINUE', fn: () => {
+      setScreen(scr({ title: 'DISTRESS CANCEL', rows: [{ l: 'Transmitting', cls: 'xl' }, { l: 'Distress Cancel', cls: 'xl' }], sk: [] }), false);
+      S.dsc.txLog.unshift({ type: 'Distress Cancel', to: 'All Stations', mmsi: 'ALL', ch: '16', t: utcString(S.settings.utcOffset) });
+      if (S.dsc.distress) S.dsc.distress.active = false;
+      setTimeout(() => {
+        setChannel('16');
+        setScreen(scr({
+          title: 'DISTRESS CANCEL',
+          rows: [
+            { l: 'Say on CH 16:', cls: 'l' },
+            { l: '"SILENCE MAYDAY"', cls: 'xl' },
+            { l: 'Reason for cancel', cls: 'dim' }
+          ],
+          sk: [{ l: 'FINISH', fn: () => {
+            setScreen(scr({ title: 'DISTRESS CANCEL', rows: [{ l: 'Terminate the', cls: 'xl' }, { l: 'procedure.', cls: 'xl' }], sk: [{ l: 'STBY', fn: toStby }] }), false);
+          } }]
+        }), false);
+      }, 1800);
+      logEvent('Notalarm-Storno gesendet');
+    } }, { l: 'BACK', fn: back }]
+  }));
+}
+function stopAlarm() { Audio2.alarm(false); }
+
+/* ---------------- DSC: Empfang ---------------- */
+function incoming(kind) {
+  dscClearTimers();
+  const coast = ADDRESS_BOOK[0 + Math.floor(Math.random() * 3)];
+  const ship = ADDRESS_BOOK[3 + Math.floor(Math.random() * 3)];
+  let s;
+  if (kind === 'distress') {
+    const e = { type: 'Distress', from: 'SY VITA', mmsi: '244660127', nature: 'Undesignated', ch: '16', t: utcString(S.settings.utcOffset), unread: true };
+    S.dsc.rxLog.unshift(e); S.dsc.unread = true;
+    Audio2.alarm(true);
+    s = scr({
+      title: 'RCVD DISTRESS',
+      rows: [
+        { l: 'SY VITA', cls: 'xl blink' },
+        { l: '244660127  Undesignated', cls: 'l' },
+        { l: '42\u00B047N 10\u00B018E  CH 16', cls: 'l' }
+      ],
+      sk: [
+        { l: 'ALARM OFF', fn: () => { stopAlarm(); incomingActions('distress'); }, cls: 'hot' },
+        { l: 'ACPT', fn: () => { stopAlarm(); setChannel('16'); toStby(); logEvent('Notalarm angenommen – CH 16'); } },
+        { l: 'IGN', fn: () => { stopAlarm(); toStby(); } }
+      ]
+    });
+    logEvent('Eingehender NOTALARM von SY VITA');
+  } else if (kind === 'individual') {
+    const e = { type: 'Individual', from: ship.name, mmsi: ship.mmsi, ch: '72', cat: 'Routine', t: utcString(S.settings.utcOffset), unread: true };
+    S.dsc.rxLog.unshift(e); S.dsc.unread = true;
+    Audio2.alarm(true);
+    s = scr({
+      title: 'RCVD INDIVIDUAL',
+      rows: [
+        { l: ship.name, cls: 'xl blink' },
+        { l: ship.mmsi, cls: 'dim' },
+        { l: 'Routine  CH 72', cls: 'l' }
+      ],
+      sk: [
+        { l: 'ALARM OFF', fn: () => { stopAlarm(); incomingActions('individual', ship); }, cls: 'hot' },
+        { l: 'ACPT', fn: () => { stopAlarm(); answerIndividual(ship); } },
+        { l: 'IGN', fn: () => { stopAlarm(); toStby(); logEvent('Anruf ignoriert'); } }
+      ]
+    });
+    logEvent('Eingehender individueller Anruf von ' + ship.name);
+  } else if (kind === 'group') {
+    const e = { type: 'Group', from: GROUP_BOOK[0].name, mmsi: GROUP_BOOK[0].mmsi, ch: '72', t: utcString(S.settings.utcOffset), unread: true };
+    S.dsc.rxLog.unshift(e); S.dsc.unread = true;
+    Audio2.alarm(true);
+    s = scr({
+      title: 'RCVD GROUP',
+      rows: [
+        { l: GROUP_BOOK[0].name, cls: 'xl blink' },
+        { l: GROUP_BOOK[0].mmsi, cls: 'dim' },
+        { l: 'Routine  CH 72', cls: 'l' }
+      ],
+      sk: [
+        { l: 'ALARM OFF', fn: () => { stopAlarm(); incomingActions('group'); }, cls: 'hot' },
+        { l: 'ACPT', fn: () => { stopAlarm(); setChannel('72'); toStby(); } },
+        { l: 'IGN', fn: () => { stopAlarm(); toStby(); } }
+      ]
+    });
+    logEvent('Gruppenanruf empfangen');
+  } else if (kind === 'allships') {
+    Audio2.alarm(true);
+    S.dsc.rxLog.unshift({ type: 'All Ships', from: 'HAMBURG RADIO', mmsi: '211000250', ch: '16', t: utcString(S.settings.utcOffset), unread: true });
+    s = scr({
+      title: 'RCVD ALL SHIPS',
+      rows: [
+        { l: 'HAMBURG RADIO', cls: 'xl blink' },
+        { l: '211000250', cls: 'dim' },
+        { l: 'Safety  CH 16', cls: 'l' }
+      ],
+      sk: [
+        { l: 'ALARM OFF', fn: () => { stopAlarm(); incomingActions('allships'); }, cls: 'hot' },
+        { l: 'ACPT', fn: () => { stopAlarm(); setChannel('16'); toStby(); } },
+        { l: 'IGN', fn: () => { stopAlarm(); toStby(); } }
+      ]
+    });
+    logEvent('Anruf an alle Schiffe empfangen');
+  } else if (kind === 'test') {
+    Audio2.alarm(true);
+    s = scr({
+      title: 'RCVD TEST CALL',
+      rows: [
+        { l: coast.name, cls: 'xl blink' },
+        { l: coast.mmsi, cls: 'dim' },
+        { l: 'Test call', cls: 'l' }
+      ],
+      sk: [
+        { l: 'ALARM OFF', fn: () => { stopAlarm(); testAck(coast); }, cls: 'hot' },
+        { l: 'ACPT', fn: () => { stopAlarm(); testAck(coast); } },
+        { l: 'IGN', fn: () => { stopAlarm(); toStby(); } }
+      ]
+    });
+    logEvent('Testanruf von ' + coast.name);
+  }
+  S.capOpen = false;
+  setScreen(s, false);
+}
+
+function incomingActions(kind, ship) {
+  setScreen(scr({
+    title: kind === 'distress' ? 'RCVD DISTRESS' : 'RCVD CALL',
+    rows: [
+      { l: 'Accept?', cls: 'l' },
+      { l: 'Accept switches to the', cls: 'dim' },
+      { l: 'specified channel.', cls: 'dim' }
+    ],
+    sk: [{ l: 'ACPT', fn: () => {
+      if (kind === 'distress') { setChannel('16'); toStby(); }
+      else if (kind === 'individual' && ship) answerIndividual(ship);
+      else { setChannel('72'); toStby(); }
+    } }, { l: 'IGN', fn: toStby }]
+  }));
+}
+function answerIndividual(ship) {
+  setScreen(scr({
+    title: 'INDIVIDUAL ACK',
+    rows: [
+      { l: ship.name + '  ' + ship.mmsi, cls: 'l' },
+      { l: 'Category Routine', cls: 'dim' },
+      { l: 'Select reply:', cls: 'l' }
+    ],
+    sk: [
+      { l: 'ABLE', fn: () => sendIndividualAck(ship, 'Able to comply', '72') },
+      { l: 'UNABLE', fn: () => sendIndividualAck(ship, 'Unable to comply', '72') },
+      { l: 'NEW CH', fn: () => { setScreen(scr({ title: 'NEW CH', rows: [{ l: 'Propose new channel', cls: 'l' }, { l: 'CH 69', cls: 'xl' }], sk: [{ l: 'CALL', fn: () => sendIndividualAck(ship, 'Propose new CH', '69') }, { l: 'BACK', fn: back }] }), false); } }
+    ]
+  }));
+}
+function sendIndividualAck(ship, what, ch) {
+  setScreen(scr({ title: 'DSC', rows: [{ l: 'Transmitting', cls: 'xl' }, { l: 'ACK', cls: 'xl' }], sk: [] }), false);
+  S.dsc.txLog.unshift({ type: 'Individual ACK', to: ship.name, mmsi: ship.mmsi, ch, t: utcString(S.settings.utcOffset) });
+  setTimeout(() => {
+    setChannel(ch);
+    toStby();
+    toast('ACK gesendet: ' + what + ' – CH ' + ch);
+    logEvent('Bestätigung an ' + ship.name + ' – ' + what);
+  }, 1600);
+}
+function testAck(coast) {
+  if (S.settings.autoAckTest === 'Auto') {
+    setScreen(scr({ title: 'DSC', rows: [{ l: 'Transmitting', cls: 'xl' }, { l: 'Test ACK', cls: 'xl' }], sk: [] }), false);
+    S.dsc.txLog.unshift({ type: 'Test ACK', to: coast.name, mmsi: coast.mmsi, t: utcString(S.settings.utcOffset) });
+    setTimeout(() => { toStby(); logEvent('Test-ACK automatisch gesendet'); }, 1600);
+  } else {
+    setScreen(scr({
+      title: 'TEST ACK',
+      rows: [{ l: coast.name, cls: 'l' }, { l: 'Send ACK?', cls: 'l' }],
+      sk: [{ l: 'CALL', fn: () => testAck2(coast) }, { l: 'BACK', fn: toStby }]
+    }));
+  }
+}
+function testAck2(coast) {
+  S.dsc.txLog.unshift({ type: 'Test ACK', to: coast.name, mmsi: coast.mmsi, t: utcString(S.settings.utcOffset) });
+  toStby(); logEvent('Test-ACK gesendet');
+}
+
+/* ---------------- DSC Log ---------------- */
+function logMenu() {
+  setScreen(scr({
+    title: 'DSC LOG',
+    rows: [
+      row('Received Call Log', () => receivedLog()),
+      row('Transmitted Call Log', () => txLogView())
+    ],
+    sk: [{ l: 'BACK', fn: back }]
+  }));
+}
+function logEntry() {
+  if (!S.dsc.rxLog.length && !S.dsc.txLog.length) { toast('Log leer'); return; }
+  receivedLog();
+}
+function receivedLog() {
+  const rows = S.dsc.rxLog.map((e, i) => row(
+    (e.from || e.mmsi) + '  ' + (e.type || ''),
+    () => logDetail(e),
+    e.t
+  ));
+  if (!rows.length) rows.push(row('No entries', null, ''));
+  S.dsc.unread = false;
+  setScreen(scr({ title: 'RCVD CALL LOG', rows, sel: 0, sk: [{ l: 'BACK', fn: back }, { l: 'DEL', fn: () => {
+    setScreen(scr({ title: 'DELETE?', rows: [{ l: 'Are you sure?', cls: 'l' }], sk: [
+      { l: 'OK', fn: () => { S.dsc.rxLog.splice(0, 1); receivedLog(); } },
+      { l: 'CANCEL', fn: back }
+    ] }), false);
+  } }] }));
+  render();
+}
+function txLogView() {
+  const rows = S.dsc.txLog.map(e => row((e.to || 'All Stations') + '  ' + (e.type || ''), () => logDetail(e), e.t));
+  if (!rows.length) rows.push(row('No entries', null, ''));
+  setScreen(scr({ title: 'TX CALL LOG', rows, sel: 0, sk: [{ l: 'BACK', fn: back }] }));
+}
+function logDetail(e) {
+  setScreen(scr({
+    title: 'CALL INFO',
+    rows: [
+      { l: 'Type', r: e.type || '-' },
+      { l: 'Station', r: e.from || e.to || '-' },
+      { l: 'MMSI', r: e.mmsi || '-' },
+      { l: 'Channel', r: e.ch ? 'CH ' + e.ch : '-' },
+      { l: 'Time', r: e.t || '-' }
+    ],
+    sk: [{ l: 'BACK', fn: back }]
+  }));
+}
+
+/* ---------------- Kanäle / NAME ---------------- */
+function nameEdit() {
+  const cur = chName(S.ch) || '';
+  setScreen(inputScreen('CHANNEL NAME', (cur + ' '.repeat(10)).slice(0, 10), CHARSET, {
+    label: 'CH ' + S.ch,
+    onFin: v => {
+      const t = v.replace(/\s+$/, '');
+      S.names[S.ch] = t;
+      toast('Kanalname gespeichert');
+      toStby();
+    }
+  }));
+}
+
+/* ---------------- Timer / Tick ---------------- */
+function dscClearTimers() {
+  S.dsc.timers.forEach(t => clearTimeout(t));
+  S.dsc.timers = [];
+}
+
+function tick() {
+  if (!S.power) return;
+  spawnTraffic();
+
+  // Wiederholungs-Countdown im Notalarm
+  const rep = document.getElementById('repeat');
+  if (rep && S.dsc.distress && S.dsc.distress.active) {
+    let rem = Math.ceil((S.dsc.distress.repeatAt - Date.now()) / 1000);
+    if (rem <= 0) { S.dsc.distress.repeatAt = Date.now() + 15000; rem = 15; }
+    rep.querySelector('.pl').textContent = 'Repeat in 00:' + pad2(rem);
+  }
+
+  // GPS-Fix
+  if (!S.gps.valid && S.gps.fixAt && Date.now() > S.gps.fixAt) {
+    S.gps.valid = true; S.gps.fixAt = 0;
+    logEvent('GPS-Fix – Position gültig');
+  }
+
+  // PTT-Timeout 5 min
+  if (S.tx && Date.now() - S.txStart > 300000) stopTx();
+
+  // Suchlauf
+  if (S.scan.active && !S.scan.paused) {
+    if (!S.scan.next || Date.now() > S.scan.next) {
+      S.scan.next = Date.now() + 140;
+      const tagList = CH_ORDER.filter(n => S.tags.has(n) && !isDscCh(n));
+      if (!tagList.length) { stopScan(); }
+      else {
+        S.scan.idx = (S.scan.idx + 1) % tagList.length;
+        let target = tagList[S.scan.idx];
+        if (S.settings.scanType === 'Priority Scan') {
+          S.scan.prio = (S.scan.prio + 1) % 4;
+          if (S.scan.prio === 0) target = '16';
+        }
+        S.ch = target;
+        if (carrierOn(target) && strength(target) >= S.sql) {
+          S.scan.paused = true;
+          if (S.settings.scanTimer === 'On') {
+            setTimeout(() => { if (S.scan.active) { S.scan.paused = false; render(); } }, 5000);
+          }
+          render();
+        }
+      }
+    }
+    render();
+    Audio2.setVoice(carrierOn(S.ch) && strength(S.ch) >= S.sql, 0.8);
+    Audio2.setHiss(false);
+    return;
+  } else if (S.scan.active && S.scan.paused) {
+    if (!carrierOn(S.ch)) { S.scan.paused = false; render(); }
+  }
+
+  // Audio
+  const rx = rxChannel();
+  const open = carrierOn(rx) && strength(rx) >= S.sql;
+  Audio2.setVoice(open && !S.tx, Math.min(1, strength(rx) / 9));
+  Audio2.setHiss(S.sql === 0 && !S.tx && !open);
+
+  renderDynamic();
+}
+
+function startTx() {
+  if (!S.power || S.tx) return;
+  const c = chObj(S.ch);
+  if (isDscCh(S.ch)) { Audio2.err(); toast('Kanal 70 nur für DSC'); return; }
+  if (c.rxOnly) { Audio2.err(); toast('Empfangskanal – Senden nicht möglich'); return; }
+  S.tx = true; S.txStart = Date.now();
+  Audio2.txClick();
+  if (c.low) S.hi = false;
+  render();
+}
+function stopTx() {
+  if (!S.tx) return;
+  S.tx = false;
+  Audio2.pttOff();
+  render();
+}
+
+/* ---------------- Szenarien ---------------- */
+const SCENARIOS = [
+  { id: 'mmsi', txt: 'Gerät einschalten und MMSI registrieren', done: () => !!S.mmsi },
+  { id: 'tag', txt: 'Kanal 72 wählen und als TAG markieren', done: () => S.userTagged.has('72') && S.tags.has('72') },
+  { id: 'scan', txt: 'Prioritätssuchlauf starten', done: () => S.scan.active },
+  { id: 'dw', txt: 'Zweikanalwache auf einem Arbeitskanal starten', done: () => !!S.watch },
+  { id: 'dsc', txt: 'Individuellen DSC-Anruf senden', done: () => S.dsc.txLog.some(e => e.type === 'Individual Call') },
+  { id: 'distress', txt: 'Notalarm auslösen (Übung)', done: () => !!(S.dsc.distress && S.dsc.distress.everFired) }
+];
+let scenarioState = {};
+function checkScenarios() {
+  SCENARIOS.forEach(s => {
+    const ok = s.done();
+    if (ok && !scenarioState[s.id]) {
+      scenarioState[s.id] = true;
+      Audio2.ok();
+      toast('Szenario erledigt: ' + s.txt);
+    }
+  });
+  renderTasks();
+}
+
+/* ---------------- Toast ---------------- */
+let toastTimer = null;
+function toast(txt) {
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = txt;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* ============================================================
+   IC-M330GE Simulator – Darstellung & Bedienung
+   ============================================================ */
+
+/* ---------------- 7-Segment-Anzeige ---------------- */
+const SEG_RECTS = {
+  a: { x: 6, y: 0, w: 40, h: 12 },
+  b: { x: 40, y: 6, w: 12, h: 38 },
+  c: { x: 40, y: 52, w: 12, h: 38 },
+  d: { x: 6, y: 84, w: 40, h: 12 },
+  e: { x: 0, y: 52, w: 12, h: 38 },
+  f: { x: 0, y: 6, w: 12, h: 38 },
+  g: { x: 6, y: 42, w: 40, h: 12 }
+};
+const SEG_MAP = {
+  '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc',
+  '5': 'afgcd', '6': 'afgecd', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg',
+  'A': 'abcefg', 'B': 'cdefg', 'C': 'adef', 'D': 'bcdeg', 'E': 'adefg',
+  'F': 'aefg', 'H': 'bcefg', 'L': 'def', 'P': 'abefg', 'U': 'bcdef',
+  '-': 'g', ' ': ''
+};
+function segSVG(str) {
+  const chars = [...String(str)];
+  if (!chars.every(c => SEG_MAP[c] !== undefined)) {
+    return `<span class="segtext">${str}</span>`;
+  }
+  const dw = 52, gap = 7, h = 96;
+  const total = Math.max(1, chars.length * dw + (chars.length - 1) * gap);
+  let out = '';
+  chars.forEach((c, i) => {
+    const x0 = i * (dw + gap);
+    const on = SEG_MAP[c] || '';
+    Object.keys(SEG_RECTS).forEach(k => {
+      const r = SEG_RECTS[k];
+      out += `<rect x="${x0 + r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="5" class="${on.includes(k) ? 'on' : 'of'}"/>`;
+    });
+  });
+  return `<svg class="seg" viewBox="0 0 ${total} ${h}" preserveAspectRatio="xMidYMid meet">${out}</svg>`;
+}
+
+/* ---------------- Icons ---------------- */
+const ICO = {
+  gps: `<svg viewBox="0 0 24 24" class="ico"><path d="M4 20h16M7 20l4-9 3 5 2-3 3 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="11" cy="4.5" r="1.6" fill="currentColor"/></svg>`,
+  mail: `<svg viewBox="0 0 24 24" class="ico"><rect x="2.5" y="6" width="19" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7.5l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>`,
+  chsw: `<svg viewBox="0 0 24 24" class="ico"><path d="M4 8h13l-3-3M20 16H7l3 3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>`,
+  lock: `<svg viewBox="0 0 24 24" class="ico"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>`
+};
+
+/* ---------------- Softkey-Zeile ---------------- */
+function softkeyRow(sk) {
+  let cells = '';
+  for (let i = 0; i < 4; i++) {
+    const s = sk[i];
+    cells += `<button class="sk ${s ? (s.cls || '') : 'empty'}" data-sk="${i}" ${s ? '' : 'disabled tabindex="-1"'}>${s ? s.l : ''}</button>`;
+  }
+  const stby = S.screen.t === 'stby';
+  const left = stby ? '<span class="arw" data-page="-1">\u25C4</span>' : '<span class="arw"></span>';
+  const right = stby ? '<span class="arw" data-page="1">\u25BA</span>' : '<span class="arw"></span>';
+  return `<div class="skrow">${left}${cells}${right}</div>`;
+}
+
+/* ---------------- Standby ---------------- */
+function viewStby() {
+  const c = chObj(S.ch);
+  const b = busy();
+  const tag = S.tags.has(S.ch);
+  const posOk = S.gps.valid || S.gps.manual;
+  const isCall = S.ch === S.callCh;
+  const status = (Date.now() < S.rtUntil && !S.scan.active && !S.watch) ? 'RT:' : 'STBY';
+  const watch = S.watch;
+  const scanLbl = S.scan.active ? (S.settings.scanType === 'Priority Scan' ? 'SCAN 16' : 'SCAN') : '';
+  const watchSig = watch === 'TW' ? (carrierOn(S.callCh) && strength(S.callCh) >= S.sql ? S.callCh : '16') : '16';
+  const watchBlink = watch && carrierOn('16') ? 'blink' : '';
+
+  let icons = '';
+  if (posOk) icons += `<span class="${S.gps.valid ? '' : 'blink'}">${ICO.gps}</span>`;
+  if (S.dsc.unread) icons += `<span class="blink">${ICO.mail}</span>`;
+  if (S.settings.chAutoSW !== 'Accept') icons += `<span>${ICO.chsw}</span>`;
+
+  const pos = posOk
+    ? `<div>${latString()}</div><div>${lonString()}</div><div>${utcString(S.settings.utcOffset)}</div>`
+    : `<div>NO POS</div><div>NO TIME</div><div>&nbsp;</div>`;
+
+  return `
+  <div class="lcdgrid">
+    <div class="top">
+      <span class="st" id="dyn-status">${S.tx ? 'TX' : (b ? 'BUSY' : '')}</span>
+      <span class="pwr">${c.dscOnly ? 'DSC' : (S.hi && !c.low ? '25W' : '1W')}</span>
+      <span class="grp">INT</span>
+      <span class="icons">${icons}</span>
+    </div>
+    <div class="mid">
+      <span class="wlbl">${watch || scanLbl}</span>
+      <span class="wch ${watchBlink}">${watch ? '<span class="boxsm">' + watchSig + '</span>' : ''}</span>
+      <span class="stbox">${status}</span>
+    </div>
+    <div class="pos">${pos}</div>
+    <div class="chnum ${tag ? 'hastag' : ''}">
+      ${segSVG(chDisplayNum(S.ch))}
+      <span class="mark">${tag ? '*' : ''}</span>
+      <span class="flags">${isCall ? '<i>CALL</i>' : ''}${c.dup ? '<i>DUP</i>' : ''}</span>
+      <span class="sfx">${S.settings.chDisplay === '4 Digits' && /[AB]$/.test(S.ch) ? S.ch.slice(-1) : ''}</span>
+    </div>
+    ${S.closeup ? `<div class="closeup">CH ${S.closeup} ${chName(S.closeup)}</div>` : ''}
+    ${S.overlay ? overlayHTML() : ''}
+    ${softkeyRow(currentSoftkeys())}
+  </div>`;
+}
+
+function overlayHTML() {
+  const isVol = S.overlay === 'vol';
+  const val = isVol ? S.vol : S.sql;
+  const max = isVol ? 7 : 9;
+  let cells = '';
+  for (let i = 1; i <= max; i++) cells += `<i class="${i <= val ? 'on' : ''}"></i>`;
+  return `<div class="ovl ${isVol ? '' : 'sql'}">
+      <span class="olab">${isVol ? 'VOL' : 'SQL'}</span>
+      <span class="obar">${cells}</span>
+      <span class="onum">${val}</span>
+    </div>`;
+}
+
+/* ---------------- Panel-Screens ---------------- */
+function viewPanel(s) {
+  const selectable = s.rows.some(r => r.act);
+  const MAX = 4;
+  let start = 0;
+  if (s.rows.length > MAX) {
+    start = Math.max(0, Math.min(s.sel - 1, s.rows.length - MAX));
+  }
+  let body = '';
+  s.rows.slice(start, start + MAX).forEach((r, k) => {
+    const i = k + start;
+    const isSel = selectable && i === s.sel && r.act;
+    let val = r.val !== undefined ? r.val : (r.r !== undefined ? r.r : '');
+    if (r.edit) {
+      const cur = r.cur || 0;
+      val = `${String(val).slice(0, cur)}<span class="cur">${String(val)[cur] || ' '}</span>${String(val).slice(cur + 1)}`;
+    }
+    body += `<div class="prow ${isSel ? 'sel' : ''} ${r.cls || ''}" ${r.act ? `data-row="${i}"` : ''} ${r.rid ? `id="${r.rid}"` : ''}>
+        <span class="pl">${r.l || ''}</span>
+        <span class="pr">${val}</span>
+      </div>`;
+  });
+  const bar = s.rows.length > MAX
+    ? `<div class="pbar"><i style="top:${(start / s.rows.length) * 100}%;height:${(MAX / s.rows.length) * 100}%"></i></div>`
+    : '';
+  return `
+  <div class="panelscr">
+    <div class="ptitle">${s.title || ''}${s.rows.length > MAX ? '<span class="pmore">' + (Math.min(s.rows.length, start + 1)) + '/' + s.rows.length + '</span>' : ''}</div>
+    <div class="pbody">${body}</div>
+    ${bar}
+    ${softkeyRow(s.sk && s.sk.length ? s.sk : [{ l: 'EXIT', fn: toStby }])}
+  </div>`;
+}
+
+/* ---------------- Gesamt-Render ---------------- */
+let lastKey = '';
+function render() {
+  const scrEl = $('#scr');
+  if (!scrEl) return;
+
+  // Gehäuse-Zustände
+  document.body.classList.toggle('is-off', !S.power);
+  const lcd = $('#lcd');
+  lcd.style.setProperty('--bl', S.power ? (0.35 + (S.bl / 7) * 0.65) : 0);
+  lcd.classList.toggle('dim', S.power && S.bl === 0);
+  $('#led').classList.toggle('on', S.power);
+
+  if (!S.mmsi) $('#mmi').textContent = 'MMSI: —';
+  else $('#mmi').textContent = 'MMSI: ' + S.mmsi;
+
+  if (!S.power) {
+    scrEl.innerHTML = '';
+    renderInfo();
+    return;
+  }
+  scrEl.innerHTML = S.screen.t === 'stby' ? viewStby() : viewPanel(S.screen);
+  renderInfo();
+  renderTasks();
+  updateKnob();
+  lastKey = dynKey();
+  checkScenarios();
+}
+
+function dynKey() {
+  return [S.ch, busy(), S.tx, utcString(S.settings.utcOffset), S.watch, S.gps.valid, S.dsc.unread, S.screen.t].join('|');
+}
+function renderDynamic() {
+  if (!S.power) return;
+  const k = dynKey();
+  if (k !== lastKey) { lastKey = k; render(); return; }
+  const el = $('#dyn-status');
+  if (el) {
+    const b = busy();
+    el.textContent = S.tx ? 'TX' : (b ? 'BUSY' : '');
+  }
+}
+
+function renderInfo() {
+  const c = chObj(S.ch);
+  const rx = rxChannel();
+  const rssi = strength(rx);
+  const set = (id, v) => { const e = $('#' + id); if (e) e.textContent = v; };
+  set('i-ch', S.power ? S.ch : '—');
+  set('i-name', S.power ? (chName(S.ch) || '—') : '—');
+  set('i-tx', S.power ? freq(c.tx) + ' MHz' : '—');
+  set('i-rx', S.power ? freq(c.rx) + ' MHz' : '—');
+  set('i-pwr', S.power ? (c.low || !S.hi ? '1 W' : '25 W') : '—');
+  set('i-sql', S.power ? String(S.sql) : '—');
+  set('i-vol', S.power ? String(S.vol) : '—');
+  set('i-pos', (S.gps.valid || S.gps.manual) && S.power ? latString() + '  ' + lonString() : '—');
+  set('i-tag', S.power ? (S.tags.has(S.ch) ? 'gesetzt' : '—') : '—');
+  const bar = $('#rssi-bar');
+  if (bar) {
+    const lvl = Math.min(9, rssi);
+    bar.innerHTML = Array.from({ length: 9 }, (_, i) => `<i class="${i < lvl ? 'on' : ''}"></i>`).join('');
+    $('#rx-who').textContent = S.power && carrierOn(rx) && rssi >= S.sql
+      ? (air[rx].who || 'Signal') : (S.power ? 'kein Signal' : '—');
+  }
+}
+
+function renderTasks() {
+  const el = $('#tasks');
+  if (!el) return;
+  el.innerHTML = SCENARIOS.map(s => {
+    const done = !!scenarioState[s.id];
+    return `<li class="${done ? 'done' : ''}"><span class="tick">${done ? '\u2713' : '\u25CB'}</span>${s.txt}</li>`;
+  }).join('');
+  const n = SCENARIOS.filter(s => scenarioState[s.id]).length;
+  const c = $('#task-count');
+  if (c) c.textContent = n + ' / ' + SCENARIOS.length;
+}
+
+function renderLog() {
+  const el = $('#log');
+  if (!el) return;
+  el.innerHTML = S.events.map(e => `<li><span class="t">${e.t}</span>${e.txt}</li>`).join('');
+}
+
+/* ---------------- Hardware-Widgets ---------------- */
+function updateKnob() {
+  const k = $('#knob');
+  if (k) k.style.transform = `rotate(${(S.vol / 7) * 270 - 135}deg)`;
+  document.querySelectorAll('.dkey-wrap').forEach(e => e.classList.toggle('cap-open', S.capOpen));
+  const skr = $('.skrow');
+  if (skr) skr.classList.toggle('has-pages', true);
+}
+
+/* ---------------- Interaktion ---------------- */
+function flash(el) {
+  el.classList.remove('hit');
+  void el.offsetWidth;
+  el.classList.add('hit');
+}
+
+function wire() {
+  // Softkeys + Zeilen
+  document.addEventListener('click', ev => {
+    Audio2.resume();
+    if (!S.power) { toast('Gerät ist ausgeschaltet – Drehknopf 1 s halten'); return; }
+    const sk = ev.target.closest('[data-sk]');
+    if (sk && !sk.disabled) {
+      const i = +sk.dataset.sk;
+      const list = currentSoftkeys();
+      if (list[i] && list[i].fn) { beep(); list[i].fn(); }
+      return;
+    }
+    const pg = ev.target.closest('[data-page]');
+    if (pg && S.screen.t === 'stby') {
+      const dir = +pg.dataset.page;
+      const pages = Math.ceil(skDefs().length / 4);
+      S.skPage = (S.skPage + dir + pages) % pages;
+      beep(); render();
+      return;
+    }
+    const rowEl = ev.target.closest('[data-row]');
+    if (rowEl && S.screen.rows) {
+      const r = S.screen.rows[+rowEl.dataset.row];
+      if (r && r.act) { beep(); r.act(); }
+      return;
+    }
+    const hw = ev.target.closest('[data-k]');
+    if (hw) handleKey(hw.dataset.k, hw);
+  });
+
+  // Tastatur
+  document.addEventListener('keydown', ev => {
+    if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA') return;
+    const map = {
+      ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+      Enter: 'ent', Escape: 'clr', ' ': 'ptt'
+    };
+    if (map[ev.key]) {
+      ev.preventDefault();
+      if (map[ev.key] === 'ptt') { startTx(); return; }
+      handleKey(map[ev.key]);
+      return;
+    }
+    if (ev.key.toLowerCase() === 'm') { handleKey('menu'); return; }
+    if (ev.key.toLowerCase() === 'p') { startTx(); return; }
+    if (/^[0-9]$/.test(ev.key) && S.screen.input) {
+      typeDigit(ev.key); return;
+    }
+  });
+  document.addEventListener('keyup', ev => {
+    if (ev.key === ' ' || ev.key.toLowerCase() === 'p') stopTx();
+  });
+
+  // PTT am Mikrofon
+  const ptt = $('#mic-ptt');
+  ptt.addEventListener('pointerdown', e => { e.preventDefault(); Audio2.resume(); startTx(); });
+  ptt.addEventListener('pointerup', stopTx);
+  ptt.addEventListener('pointerleave', stopTx);
+  ptt.addEventListener('pointercancel', stopTx);
+
+  // Knopf: kurzer Druck = VOL/SQL, 1 s = Ein/Aus
+  let knobDown = 0, knobTimer = null;
+  const knob = $('#knob-press');
+  knob.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    Audio2.resume();
+    knobDown = Date.now();
+    knobTimer = setTimeout(() => { togglePower(); knobDown = 0; }, 900);
+  });
+  knob.addEventListener('pointerup', () => {
+    clearTimeout(knobTimer);
+    if (!knobDown) return;
+    const dt = Date.now() - knobDown;
+    knobDown = 0;
+    if (dt < 800) openOverlay();
+  });
+  knob.addEventListener('wheel', e => {
+    e.preventDefault();
+    Audio2.resume();
+    if (!S.power) return;
+    rotateKnob(e.deltaY > 0 ? -1 : 1);
+  }, { passive: false });
+
+  // 16/C: kurz = CH16, 1 s = Anrufkanal
+  let c16Timer = null, c16Down = 0;
+  const b16 = document.querySelector('[data-k="ch16"]');
+  b16.addEventListener('pointerdown', () => { c16Down = Date.now(); clearTimeout(c16Timer); c16Timer = setTimeout(() => { c16Down = 0; longPress16(); }, 900); });
+  b16.addEventListener('pointerup', () => {
+    clearTimeout(c16Timer);
+    if (!c16Down) return;
+    if (Date.now() - c16Down < 850) shortPress16();
+    c16Down = 0;
+  });
+
+  // DISTRESS-Taster mit 3-s-Halten
+  const d = $('#distress-key');
+  let dTimer = null, dRAF = null;
+  d.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    Audio2.resume();
+    if (!S.capOpen) { toast('Schutzkappe anheben'); flash($('#cap')); return; }
+    if (!S.power) return;
+    d.classList.add('holding');
+    const t0 = Date.now();
+    const upd = () => {
+      const p = Math.min(1, (Date.now() - t0) / 3000);
+      d.style.setProperty('--p', p);
+      if (p >= 1) return;
+      dRAF = requestAnimationFrame(upd);
+    };
+    upd();
+    dTimer = setTimeout(() => {
+      d.classList.remove('holding');
+      Audio2.countdown();
+      const armed = S.screen.rows && S.screen.title === 'DISTRESS';
+      sendDistress(!armed);
+    }, 3000);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => d.addEventListener(ev, () => {
+    clearTimeout(dTimer);
+    cancelAnimationFrame(dRAF);
+    d.classList.remove('holding');
+    d.style.setProperty('--p', 0);
+  }));
+
+  // Schutzkappe
+  $('#cap').addEventListener('click', () => {
+    S.capOpen = !S.capOpen; beep(); updateKnob();
+    if (S.capOpen && S.power) toast('Schutzkappe offen – [DISTRESS] 3 s halten');
+  });
+
+  // Trigger-Leiste (Funkverkehr)
+  document.querySelectorAll('[data-trig]').forEach(b => b.addEventListener('click', () => {
+    Audio2.resume();
+    if (!S.power) { toast('Gerät ist ausgeschaltet'); return; }
+    const t = b.dataset.trig;
+    if (t === 'ack') {
+      if (S.dsc.distress && S.dsc.distress.active && !S.dsc.distress.acked) distressAck('HAMBURG RADIO');
+      else if (S.screen.title === 'DSC') toast('Kein Notalarm aktiv');
+      else toast('Kein Notalarm aktiv');
+      return;
+    }
+    if (!S.mmsi && t !== 'traffic') { toast('Keine MMSI – DSC gesperrt'); return; }
+    if (t === 'traffic') { S.traffic = !S.traffic; b.classList.toggle('on', S.traffic); toast('Funkverkehr ' + (S.traffic ? 'an' : 'aus')); return; }
+    incoming(t);
+  }));
+
+  $('#btn-reset').addEventListener('click', () => {
+    if (!confirm('Simulator auf Werkseinstellungen zurücksetzen?')) return;
+    location.reload();
+  });
+  $('#btn-mute').addEventListener('click', () => {
+    S.muted = !S.muted;
+    Audio2.setVolume(S.vol, S.muted);
+    $('#btn-mute').classList.toggle('on', !S.muted);
+  });
+  $('#btn-help').addEventListener('click', () => {
+    const h = $('#helpbox'); h.hidden = !h.hidden;
+  });
+}
+
+function openOverlay() {
+  if (!S.power) return;
+  S.overlay = S.overlay === 'vol' ? 'sql' : (S.overlay === 'sql' ? null : 'vol');
+  if (S.overlay === null) { render(); return; }
+  beep();
+  render();
+  clearTimeout(S.overlayTimer);
+  S.overlayTimer = setTimeout(() => { S.overlay = null; render(); }, 4000);
+}
+function rotateKnob(dir) {
+  if (!S.power) return;
+  if (!S.overlay) { S.overlay = 'vol'; beep(); }
+  clearTimeout(S.overlayTimer);
+  S.overlayTimer = setTimeout(() => { S.overlay = null; render(); }, 4000);
+  if (S.overlay === 'vol') {
+    S.vol = Math.max(0, Math.min(7, S.vol + dir));
+    Audio2.setVolume(S.vol, S.muted);
+  } else {
+    S.sql = Math.max(0, Math.min(9, S.sql + dir));
+  }
+  render();
+}
+function shortPress16() { setChannel('16'); }
+function longPress16() { setChannel(S.callCh); toast('Anrufkanal CH ' + S.callCh); }
+
+function handleKey(k) {
+  Audio2.resume();
+  if (!S.power) { if (k === 'pwr') togglePower(); return; }
+  const s = S.screen;
+  switch (k) {
+    case 'pwr': togglePower(); return;
+    case 'menu':
+      if (s.t === 'stby') menuMain(); else toStby();
+      return;
+    case 'clr':
+      if (s.t === 'stby') { if (S.overlay) { S.overlay = null; render(); } return; }
+      back();
+      return;
+    case 'ent':
+      if (s.t === 'stby') { menuMain(); return; }
+      if (s.onEnt) { beep(); s.onEnt(); return; }
+      if (s.input) {
+        if (s.rows.length > 1) { nextField(); return; }
+        const r0 = s.rows[s.sel];
+        r0.cur = Math.min(r0.val.length - 1, r0.cur + 1);
+        beep(); render(); return;
+      }
+      if (s.rows && s.rows[s.sel] && s.rows[s.sel].act) { beep(); s.rows[s.sel].act(); }
+      return;
+    case 'up': nav(-1); return;
+    case 'down': nav(1); return;
+    case 'left': navH(-1); return;
+    case 'right': navH(1); return;
+    case 'dkey': if (S.capOpen) sendDistress(true); else toast('Schutzkappe anheben'); return;
+    case 'hilo': togglePower25(); return;
+    case 'micup': channelStep(1); return;
+    case 'micdown': channelStep(-1); return;
+    case 'mic16': shortPress16(); return;
+  }
+}
+
+function nav(dir) {
+  const s = S.screen;
+  if (s.t === 'stby') { channelStep(-dir); return; }
+  if (s.input) {
+    // Zeichen ändern
+    const row = s.rows[s.sel];
+    const cs = row.cs;
+    const ch = row.val[row.cur];
+    let i = cs.indexOf(ch);
+    if (i < 0) i = 0;
+    i = (i + dir + cs.length) % cs.length;
+    row.val = row.val.slice(0, row.cur) + cs[i] + row.val.slice(row.cur + 1);
+    beep(); render(); return;
+  }
+  if (s.rows && s.rows.length) {
+    const sel = s.rows.map((r, i) => r.act ? i : -1).filter(i => i >= 0);
+    if (!sel.length) return;
+    const cur = sel.indexOf(s.sel);
+    s.sel = sel[(cur + dir + sel.length) % sel.length];
+    beep(); render();
+  }
+}
+function navH(dir) {
+  const s = S.screen;
+  if (s.input) {
+    const row = s.rows[s.sel];
+    row.cur = Math.max(0, Math.min(row.val.length - 1, row.cur + dir));
+    beep(); render(); return;
+  }
+  if (s.t === 'stby') {
+    const pages = Math.ceil(skDefs().length / 4);
+    S.skPage = (S.skPage + dir + pages) % pages;
+    beep(); render();
+  }
+}
+function nextField() {
+  const s = S.screen;
+  const next = s.sel + 1;
+  if (next < s.rows.length) { s.sel = next; s.rows[next].cur = 0; beep(); render(); return; }
+  // letzte Zeile -> FIN
+  const fin = (s.sk || []).find(x => x.l === 'FIN');
+  if (fin) { beep(); fin.fn(); }
+}
+function typeDigit(d) {
+  const s = S.screen;
+  const row = s.rows[s.sel];
+  if (!row.cs.includes(d)) return;
+  row.val = row.val.slice(0, row.cur) + d + row.val.slice(row.cur + 1);
+  row.cur = Math.min(row.val.length - 1, row.cur + 1);
+  beep(); render();
+}
+
+</script>
+<script id="init">
+  Audio2.setVolume(S.vol, S.muted);
+  wire();
+  render();
+  renderLog();
+  renderTasks();
+  setInterval(tick, 200);
+  setInterval(() => { Audio2.setVolume(S.vol, S.muted); }, 1000);
+  // Startzustand: ausgeschaltet, aber Display zeigt nichts
+  document.querySelectorAll('[data-trig="traffic"]').forEach(b => b.classList.add('on'));
+</script>
+</body>
+</html>

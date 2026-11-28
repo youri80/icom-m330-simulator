@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICOM IC-M330GE – Online-Simulator</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="room">
+
+  <header class="topbar">
+    <div class="hd-left">
+      <span class="logo">ICOM</span>
+      <h1>IC-M330GE <span class="sub">UKW-Seefunk · Simulator</span></h1>
+    </div>
+    <div class="hd-right">
+      <span id="mmi" class="chip mono">MMSI: —</span>
+      <button id="btn-mute" class="chip on" title="Ton ein/aus">Ton</button>
+      <button id="btn-help" class="chip">Tasten</button>
+      <button id="btn-reset" class="chip">Reset</button>
+    </div>
+  </header>
+
+  <div id="helpbox" class="helpbox" hidden>
+    <div class="helpcol">
+      <h3>Gerät</h3>
+      <table>
+        <tr><td>Drehknopf 1 s halten</td><td>Ein / Aus</td></tr>
+        <tr><td>Drehknopf drehen</td><td>Lautstärke</td></tr>
+        <tr><td>Drehknopf 1× drücken</td><td>VOL-Fenster</td></tr>
+        <tr><td>Drehknopf 2× drücken</td><td>SQL-Fenster</td></tr>
+        <tr><td>[16/C] kurz</td><td>Kanal 16</td></tr>
+        <tr><td>[16/C] 1 s</td><td>Anrufkanal</td></tr>
+        <tr><td>[◄] / [►]</td><td>Softkey-Seiten</td></tr>
+      </table>
+    </div>
+    <div class="helpcol">
+      <h3>Tastatur</h3>
+      <table>
+        <tr><td>↑ / ↓</td><td>Kanal bzw. Auswahl</td></tr>
+        <tr><td>← / →</td><td>Softkey-Seite / Cursor</td></tr>
+        <tr><td>Enter</td><td>[ENT]</td></tr>
+        <tr><td>Esc</td><td>[CLR] – zurück</td></tr>
+        <tr><td>M</td><td>[MENU]</td></tr>
+        <tr><td>Leertaste / P</td><td>PTT (halten)</td></tr>
+        <tr><td>Ziffern</td><td>Direkteingabe (MMSI, Position)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="stage">
+
+    <div class="radio" id="radio">
+      <div class="bezel">
+
+        <div class="grille"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+        <div class="brandline">
+          <span class="bl-icom">ICOM</span>
+          <span class="bl-model">VHF MARINE&nbsp;&nbsp;IC-M330</span>
+        </div>
+
+        <div class="lcd" id="lcd"><div class="scr" id="scr"></div></div>
+
+        <div class="softkeys">
+          <button class="skey" data-sk="0"></button>
+          <button class="skey" data-sk="1"></button>
+          <button class="skey" data-sk="2"></button>
+          <button class="skey" data-sk="3"></button>
+        </div>
+
+        <div class="dkey-wrap">
+          <div class="jack"><i></i></div>
+          <button class="dkey" id="distress-key" aria-label="DISTRESS">DISTRESS</button>
+          <div class="cap" id="cap" title="Schutzkappe anheben"><i></i></div>
+        </div>
+
+        <div class="keygrid">
+          <button class="key k-up" data-k="up" aria-label="Kanal aufwärts"><b>CH</b><span class="arr">▲</span></button>
+          <button class="key k-left" data-k="left" aria-label="links">◄</button>
+          <button class="key k-ent" data-k="ent" aria-label="Enter">ENT</button>
+          <button class="key k-right" data-k="right" aria-label="rechts">►</button>
+          <button class="key k-menu" data-k="menu" aria-label="Menü">MENU</button>
+          <button class="key k-down" data-k="down" aria-label="Kanal abwärts"><b>CH</b><span class="arr">▼</span></button>
+          <button class="key k-clr" data-k="clr" aria-label="Löschen">CLR</button>
+        </div>
+
+        <div class="volsql">VOL / SQL<span>PWR</span></div>
+        <div class="led" id="led"></div>
+
+        <button class="k16" data-k="ch16" aria-label="Kanal 16 / Anrufkanal">16/C</button>
+
+        <div class="knob-wrap">
+          <div class="knob" id="knob"></div>
+          <button class="knob-hit" id="knob-press" aria-label="Ein/Aus, Lautstärke, Squelch"></button>
+        </div>
+
+        <div class="badge">IC-M330GE</div>
+      </div>
+    </div>
+
+    <div class="mic" id="mic">
+      <svg class="cord" viewBox="0 0 44 50" aria-hidden="true">
+        <path d="M22 48 C 4 44, 40 38, 22 32 C 4 26, 40 20, 22 14 C 8 9, 30 4, 24 0"
+              fill="none" stroke="#0d0f12" stroke-width="7" stroke-linecap="round"/>
+        <path d="M22 48 C 4 44, 40 38, 22 32 C 4 26, 40 20, 22 14 C 8 9, 30 4, 24 0"
+              fill="none" stroke="#373d45" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <div class="mic-body">
+        <div class="mic-top"><span>ICOM</span></div>
+        <div class="mic-grille">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="mic-keys">
+          <button class="mk mk-hilo" data-k="hilo">HI/LO</button>
+          <button class="mk mk-up" data-k="micup">▲</button>
+          <button class="mk mk-down" data-k="micdown">▼</button>
+          <button class="mk mk-16" data-k="mic16">16/C</button>
+        </div>
+        <div class="mic-ptt" id="mic-ptt">PTT</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lower">
+    <section class="card">
+      <h2>Übungen <span class="count" id="task-count">0 / 6</span></h2>
+      <ul id="tasks" class="tasks"></ul>
+      <p class="hint">Das Gerät startet im Werkszustand – beim Einschalten wird die MMSI programmiert.</p>
+    </section>
+
+    <section class="card">
+      <h2>Status</h2>
+      <dl class="status">
+        <div><dt>Kanal</dt><dd id="i-ch">—</dd></div>
+        <div><dt>Name</dt><dd id="i-name">—</dd></div>
+        <div><dt>Senden</dt><dd id="i-tx">—</dd></div>
+        <div><dt>Empfangen</dt><dd id="i-rx">—</dd></div>
+        <div><dt>Leistung</dt><dd id="i-pwr">—</dd></div>
+        <div><dt>Squelch</dt><dd id="i-sql">—</dd></div>
+        <div><dt>Volume</dt><dd id="i-vol">—</dd></div>
+        <div><dt>Position</dt><dd id="i-pos">—</dd></div>
+        <div><dt>TAG</dt><dd id="i-tag">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Funkverkehr</h2>
+      <div class="rxline">
+        <span id="rx-who">kein Signal</span>
+        <div class="bars" id="rssi-bar"></div>
+      </div>
+      <div class="triggers">
+        <button class="trg" data-trig="traffic">Verkehr an</button>
+        <button class="trg" data-trig="individual">Individueller Anruf</button>
+        <button class="trg" data-trig="group">Gruppenanruf</button>
+        <button class="trg" data-trig="allships">Alle Schiffe</button>
+        <button class="trg" data-trig="test">Testanruf</button>
+        <button class="trg" data-trig="distress">Notalarm</button>
+        <button class="trg hot" data-trig="ack">Küstenstation antwortet</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Logbuch</h2>
+      <ul id="log" class="log"></ul>
+    </section>
+  </div>
+
+  <footer class="foot">
+    Simulation nach der Bedienungsanleitung IC-M330E/M330GE (A7420D-1EX). Kein echtes Funkgerät – es wird nichts gesendet.
+  </footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/audio.js"></script>
+<script src="assets/radio.js"></script>
+<script src="assets/ui.js"></script>
+<script id="init">
+  Audio2.setVolume(S.vol, S.muted);
+  wire();
+  render();
+  renderLog();
+  renderTasks();
+  setInterval(tick, 200);
+  setInterval(() => { Audio2.setVolume(S.vol, S.muted); }, 1000);
+  // Startzustand: ausgeschaltet, aber Display zeigt nichts
+  document.querySelectorAll('[data-trig="traffic"]').forEach(b => b.classList.add('on'));
+</script>
+</body>
+</html>
