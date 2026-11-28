@@ -15,11 +15,15 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{
+html{
   background:
     radial-gradient(1200px 600px at 20% -10%, #1b2530 0%, transparent 60%),
     radial-gradient(900px 500px at 110% 10%, #1a2028 0%, transparent 55%),
     var(--bg);
+  background-attachment:fixed;
+}
+body{
+  background:transparent;
   color:var(--txt);
   font-family:"Inter","Helvetica Neue",Arial,system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;
