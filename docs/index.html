@@ -1,10 +1,12 @@
 <!doctype html>
+<!-- SPDX-License-Identifier: MIT | Copyright (c) 2026 Christian Lange | https://github.com/youri80/icom-m330-simulator -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ICOM IC-M330GE – Online-Simulator</title>
 <style>
+/* SPDX-License-Identifier: MIT | Copyright (c) 2026 Christian Lange | https://github.com/youri80/icom-m330-simulator */
 /* ============================================================
    ICOM IC-M330GE – Simulator
    ============================================================ */
@@ -634,7 +636,8 @@ h1 .sub{font-weight:500;color:var(--dim);font-size:13px;margin-left:6px}
   </div>
 
   <footer class="foot">
-    Simulation nach der Bedienungsanleitung IC-M330E/M330GE (A7420D-1EX). Kein echtes Funkgerät – es wird nichts gesendet.
+    Simulation nach der Bedienungsanleitung IC-M330E/M330GE (A7420D-1EX). Kein echtes Funkgerät – es wird nichts gesendet.<br>
+    © 2026 Christian Lange · MIT-Lizenz · ICOM und IC-M330 sind Marken der Icom Inc.
   </footer>
 </div>
 
@@ -645,6 +648,7 @@ h1 .sub{font-weight:500;color:var(--dim);font-size:13px;margin-left:6px}
 
 
 <script>
+/* SPDX-License-Identifier: MIT | Copyright (c) 2026 Christian Lange | https://github.com/youri80/icom-m330-simulator */
 /* ============================================================
    IC-M330GE Simulator – Datenmodell
    Kanaltabelle: Icom IC-M330E/GE Bedienungsanleitung, S. 59/60
@@ -765,6 +769,7 @@ const TRAFFIC_SOURCES = [
   { ch: '67', who: 'Hafenmeister', p: 0.3, dur: [4, 7] }
 ];
 
+/* SPDX-License-Identifier: MIT | Copyright (c) 2026 Christian Lange | https://github.com/youri80/icom-m330-simulator */
 /* ============================================================
    Audio-Engine (WebAudio, ohne externe Dateien)
    ============================================================ */
@@ -907,6 +912,7 @@ const Audio2 = (() => {
   };
 })();
 
+/* SPDX-License-Identifier: MIT | Copyright (c) 2026 Christian Lange | https://github.com/youri80/icom-m330-simulator */
 /* ============================================================
    IC-M330GE Simulator – Kernlogik
    ============================================================ */
@@ -2025,6 +2031,7 @@ function toast(txt) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
+/* SPDX-License-Identifier: MIT | Copyright (c) 2026 Christian Lange | https://github.com/youri80/icom-m330-simulator */
 /* ============================================================
    IC-M330GE Simulator – Darstellung & Bedienung
    ============================================================ */

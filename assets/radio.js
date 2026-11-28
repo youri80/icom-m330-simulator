@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT | Copyright (c) 2026 Christian Lange | https://github.com/youri80/icom-m330-simulator */
 /* ============================================================
    IC-M330GE Simulator – Kernlogik
    ============================================================ */

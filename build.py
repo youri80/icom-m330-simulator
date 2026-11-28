@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT | Copyright (c) 2026 Christian Lange | https://github.com/youri80/icom-m330-simulator
 """Baut aus den Einzeldateien eine portable Single-File-Version."""
 import pathlib, re, sys
 

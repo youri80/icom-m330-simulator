@@ -118,6 +118,20 @@ Checkliste vor dem Push: Einschalten → MMSI-Dialog → Kanalwechsel mit CH▲/
 `[16/C]` kurz und lang → Suchlauf mit TAG-Kanälen → Zweikanalwache → individueller DSC-Anruf bis
 zur Bestätigung → Notalarm 3 s halten und stornieren → `build.py` → `docs/index.html` prüfen.
 
+## Lizenz
+
+Das Projekt steht unter MIT (`LICENSE`, © 2026 Christian Lange). Neue Quelldateien bekommen in der
+ersten Zeile den SPDX-Hinweis:
+
+```
+/* SPDX-License-Identifier: MIT | Copyright (c) 2026 Christian Lange | https://github.com/youri80/icom-m330-simulator */
+```
+
+Für Python `#` statt `/* */`, für HTML `<!-- … -->`. Die Bedienungsanleitung von Icom ist
+urheberrechtlich geschützt und darf nicht ins Repository — auch nicht als PDF oder Screenshot.
+Marken- und Designrechte an Gerät und Namen bleiben bei der Icom Inc.; Formulierungen im README
+dazu nicht entfernen.
+
 ## Grenzen
 
 Simuliert werden Gerät und Funkstrecke, nicht die reale DSC-Infrastruktur: Gegenstationen,

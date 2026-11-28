@@ -35,6 +35,19 @@ keine Abhängigkeiten, keine Netzwerkzugriffe – es wird nichts gesendet.
 * Tastatur: ↑/↓ Kanal bzw. Auswahl, ←/→ Cursor bzw. Softkey-Seite, Enter = [ENT],
   Esc = [CLR], M = [MENU], Leertaste/P = PTT (halten), Ziffern für die Direkteingabe.
 
+## Lizenz
+
+MIT – siehe [LICENSE](LICENSE). © 2026 Christian Lange.
+
+Der Code ist frei verwendbar, veränderbar und weitergebbar, solange Copyright- und Lizenzhinweis
+erhalten bleiben. Es gibt keine Gewährleistung, insbesondere nicht für den Einsatz an Bord.
+
+Nicht von der Lizenz erfasst sind die Marken und das Gerätedesign von Icom: „ICOM", „IC-M330",
+„AquaQuake" sind Marken der Icom Inc. Die Bedienungsanleitung selbst ist urheberrechtlich
+geschützt, liegt nicht im Repository und wird hier nur als Spezifikation zitiert. Dieses Projekt
+ist ein unabhängiger Nachbau zu Lern- und Demonstrationszwecken und steht in keiner Verbindung
+zur Icom Inc.
+
 ## Dateien
 
 ```
@@ -45,5 +58,8 @@ assets/audio.js       WebAudio-Engine
 assets/radio.js       Zustandsmaschine: Kanäle, Scan/Watch, DSC, Menüs
 assets/ui.js          7-Segment-Rendering, Screens, Ereignisse
 build.py              Bundling zur Einzeldatei
-dist/…                ausgelieferte Einzeldatei
+dist/…                ausgelieferte Einzeldatei (generiert)
+docs/index.html       Kopie für GitHub Pages (generiert)
+LICENSE               MIT-Lizenz
+AGENTS.md             Arbeitsanleitung für Agenten
 ```
