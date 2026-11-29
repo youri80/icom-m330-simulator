@@ -329,7 +329,7 @@ function wire() {
     knobDown = Date.now();
     drag = null;
     knobTimer = setTimeout(() => {
-      if (!drag || !drag.moved) { drag = null; knobDown = 0; togglePower(); }
+      if (!drag || !drag.moved) { drag = null; knobDown = 0; powerOnOff(); }
     }, 900);
     if (!S.power) return;
     drag = { y0: e.clientY, step: 0, moved: false, id: e.pointerId };
@@ -482,10 +482,10 @@ function longPress16() { setChannel(S.callCh); toast('Anrufkanal CH ' + S.callCh
 
 function handleKey(k) {
   Audio2.resume();
-  if (!S.power) { if (k === 'pwr') togglePower(); return; }
+  if (!S.power) { if (k === 'pwr') powerOnOff(); return; }
   const s = S.screen;
   switch (k) {
-    case 'pwr': togglePower(); return;
+    case 'pwr': powerOnOff(); return;
     case 'menu':
       if (s.t === 'stby') menuMain(); else toStby();
       return;
@@ -509,7 +509,7 @@ function handleKey(k) {
     case 'left': navH(-1); return;
     case 'right': navH(1); return;
     case 'dkey': if (S.capOpen) sendDistress(true); else toast('Schutzkappe anheben'); return;
-    case 'hilo': togglePower25(); return;
+    case 'hilo': toggleTxPower(); return;
     case 'micup': channelStep(1); return;
     case 'micdown': channelStep(-1); return;
     case 'mic16': shortPress16(); return;

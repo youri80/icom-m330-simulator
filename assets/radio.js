@@ -168,7 +168,7 @@ function skDefs() {
     { l: 'OTHER DSC', fn: () => otherDsc() },
     { l: 'SCAN', fn: toggleScan },
     { l: S.settings.dualTri === 'Tri-watch' ? 'TW' : 'DW', fn: toggleWatch },
-    { l: 'HI/LO', fn: togglePower },
+    { l: 'HI/LO', fn: toggleTxPower },
     { l: 'CHAN', fn: chanKey },
     { l: 'AQUA', fn: aquaKey },
     { l: 'TAG', fn: toggleTag },
@@ -188,7 +188,7 @@ function currentSoftkeys() {
 /* ---------------- Aktionen ---------------- */
 function beep() { if (S.settings.keyBeep === 'On') Audio2.key(); }
 
-function togglePower() {
+function powerOnOff() {
   if (!S.power) {
     S.power = true;
     S.gps.fixAt = Date.now() + 6000;
@@ -248,10 +248,16 @@ function chanKey() {
   if (S.ch === '16' || S.ch === S.callCh) { setChannel(S.prevCh); return; }
   setChannel(S.prevCh);
 }
-function togglePower25() {
+/* [HI/LO]: Sendeleistung 25 W <-> 1 W. Kanäle mit fester Low-Leistung bleiben bei 1 W. */
+function toggleTxPower() {
   const c = chObj(S.ch);
-  if (c.low || c.rxOnly) { Audio2.err(); return; }
-  S.hi = !S.hi; beep(); render();
+  if (c.dscOnly) { Audio2.err(); toast('Kanal 70 ist nur für DSC'); return; }
+  if (c.rxOnly) { Audio2.err(); toast('Empfangskanal – kein Senden'); return; }
+  if (c.low) { Audio2.err(); toast('Kanal ' + S.ch + ' ist auf 1 W festgelegt'); return; }
+  if (!S.power) return;
+  S.hi = !S.hi;
+  beep();
+  render();
 }
 function toggleTag() {
   if (S.tags.has(S.ch)) S.tags.delete(S.ch); else { S.tags.add(S.ch); S.userTagged.add(S.ch); }
@@ -1103,7 +1109,6 @@ function startTx() {
   if (c.rxOnly) { Audio2.err(); toast('Empfangskanal – Senden nicht möglich'); return; }
   S.tx = true; S.txStart = Date.now();
   Audio2.txClick();
-  if (c.low) S.hi = false;
   render();
 }
 function stopTx() {

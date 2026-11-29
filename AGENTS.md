@@ -120,7 +120,7 @@ Das Standardfenster ist ~780×380 – Layouturteile daraus sind falsch. Screensh
 Pixel mit PIL prüfen, bevor ein vermeintlich zu dunkles Bild „repariert“ wird.
 
 Checkliste vor dem Push: Einschalten → MMSI-Dialog → Kanalwechsel mit CH▲/CH▼ (Richtung!) →
-`[16/C]` kurz und lang → Suchlauf mit TAG-Kanälen → Zweikanalwache → individueller DSC-Anruf bis
+`[16/C]` kurz und lang → HI/LO schaltet 25 W/1 W, ohne das Gerät auszuschalten → Suchlauf mit TAG-Kanälen → Zweikanalwache → individueller DSC-Anruf bis
 zur Bestätigung → Notalarm 3 s halten und stornieren → `build.py` → `docs/index.html` prüfen.
 
 ## Lizenz
