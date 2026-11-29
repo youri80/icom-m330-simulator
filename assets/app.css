@@ -354,7 +354,7 @@ h1 .sub{font-weight:500;color:var(--dim);font-size:13px;margin-left:6px}
   background:radial-gradient(circle at 40% 32%,#3c424a,#20242a 70%);
   box-shadow:inset 0 .15cqw .4cqw rgba(0,0,0,.6),0 .1cqw 0 rgba(255,255,255,.08);
 }
-.knob-hit{position:absolute;inset:0;border:0;background:none;cursor:grab;border-radius:50%}
+.knob-hit{position:absolute;inset:0;border:0;background:none;cursor:grab;border-radius:50%;touch-action:none;user-select:none}
 .knob-hit:active{cursor:grabbing}
 .badge{
   position:absolute;left:3%;bottom:2.4%;color:#7f858d;font-size:.78cqw;letter-spacing:.22em;

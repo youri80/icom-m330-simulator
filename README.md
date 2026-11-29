@@ -31,6 +31,10 @@ keine Abhängigkeiten, keine Netzwerkzugriffe – es wird nichts gesendet.
 ## Bedienhinweise
 
 * Ein-/Ausschalten: Drehknopf 1 s gedrückt halten.
+* Drehen: Knopf mit der Maus nach oben/unten ziehen (oder Mausrad darüber) – Lautstärke;
+  nach einem Klick auf den Knopf stellt das Ziehen den Squelch ein, ein zweiter Klick schließt.
+* MMSI: beim ersten Einschalten tippen – oder oben **MMSI auto** drücken bzw. den Softkey
+  **DEMO** im MMSI-Dialog; die manuelle Eingabe bleibt erhalten.
 * Vor dem Notalarm die rote Schutzkappe anklicken, dann [DISTRESS] 3 s halten.
 * Tastatur: ↑/↓ Kanal bzw. Auswahl, ←/→ Cursor bzw. Softkey-Seite, Enter = [ENT],
   Esc = [CLR], M = [MENU], Leertaste/P = PTT (halten), Ziffern für die Direkteingabe.

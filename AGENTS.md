@@ -56,11 +56,13 @@ Timer: `tick()` alle 200 ms (Uhr, GPS-Fix, Verkehr, Suchlauf, PTT-Timeout) aktua
 **Menüpunkt ergänzen** – Zeile in `menuMain()`/`radioSettings()`/`dscSettings()` anhängen:
 
 ```js
-row('Scan Timer', () => pick('SCAN TIMER', ['Off', 'On'], S.settings.scanTimer, v => S.settings.scanTimer = v), S.settings.scanTimer)
+row('Scan Timer', () => pick('SCAN TIMER', ['Off', 'On'], S.settings.scanTimer, v => S.settings.scanTimer = v), () => S.settings.scanTimer)
 ```
 
 `row(label, act, rechtsWert)`; `act` fehlt bei reinen Anzeigezeilen, dann ist die Zeile nicht
 selektierbar. Auswahlbildschirme immer über `pick()` (markiert den aktuellen Wert mit ●).
+**Der rechte Wert muss eine Funktion sein** (`() => …`), kein eingefrorener Ausdruck: `back()` holt
+den gemerkten Screen wieder hervor, ein statischer Wert zeigt danach noch die alte Einstellung.
 
 **Softkey-Funktion** – Eintrag in `skDefs()` (Reihenfolge = Reihenfolge auf den Seiten, je 4 sichtbar):
 
@@ -92,6 +94,9 @@ läuft nach jedem `render()` und hakt einmalig ab (klebrig über `scenarioState`
   der Softkey-Zeile.
 - **Größen in Container-Einheiten:** `.radio` und `.lcd` haben `container-type:size`; Innenmaße in
   `cqw`/`cqh`, Positionen im `.bezel` in Prozent. Keine Pixelwerte im Gerät.
+- **Drehknopf:** drei Gesten auf einem Element – Ziehen (12 px je Schritt), Mausrad und Klick.
+  Beim Ziehen `setPointerCapture` nutzen und den 900-ms-Einschalt-Timer abbrechen, sonst schaltet
+  ein schnelles Drehen das Gerät aus.
 - **Kanalanzeige** ist `segSVG()` mit `SEG_MAP`/`SEG_RECTS` (kein Font). Unbekannte Zeichen fallen
   auf `.segtext` zurück; `preserveAspectRatio` + `max-width:100%` verhindert Abschneiden bei
   vierstelligen Codes.

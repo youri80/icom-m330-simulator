@@ -362,7 +362,7 @@ h1 .sub{font-weight:500;color:var(--dim);font-size:13px;margin-left:6px}
   background:radial-gradient(circle at 40% 32%,#3c424a,#20242a 70%);
   box-shadow:inset 0 .15cqw .4cqw rgba(0,0,0,.6),0 .1cqw 0 rgba(255,255,255,.08);
 }
-.knob-hit{position:absolute;inset:0;border:0;background:none;cursor:grab;border-radius:50%}
+.knob-hit{position:absolute;inset:0;border:0;background:none;cursor:grab;border-radius:50%;touch-action:none;user-select:none}
 .knob-hit:active{cursor:grabbing}
 .badge{
   position:absolute;left:3%;bottom:2.4%;color:#7f858d;font-size:.78cqw;letter-spacing:.22em;
@@ -483,6 +483,7 @@ h1 .sub{font-weight:500;color:var(--dim);font-size:13px;margin-left:6px}
     </div>
     <div class="hd-right">
       <span id="mmi" class="chip mono">MMSI: —</span>
+      <button id="btn-mmsi" class="chip" title="Setzt eine gültige Demo-MMSI am Gerät (Alternative zur Eingabe)">MMSI auto</button>
       <button id="btn-mute" class="chip on" title="Ton ein/aus">Ton</button>
       <button id="btn-help" class="chip">Tasten</button>
       <button id="btn-reset" class="chip">Reset</button>
@@ -500,6 +501,8 @@ h1 .sub{font-weight:500;color:var(--dim);font-size:13px;margin-left:6px}
         <tr><td>[16/C] kurz</td><td>Kanal 16</td></tr>
         <tr><td>[16/C] 1 s</td><td>Anrufkanal</td></tr>
         <tr><td>[◄] / [►]</td><td>Softkey-Seiten</td></tr>
+        <tr><td>Drehknopf ziehen</td><td>drehen (VOL/SQL)</td></tr>
+        <tr><td>„MMSI auto" oben</td><td>Demo-MMSI setzen</td></tr>
       </table>
     </div>
     <div class="helpcol">
@@ -560,7 +563,7 @@ h1 .sub{font-weight:500;color:var(--dim);font-size:13px;margin-left:6px}
 
         <div class="knob-wrap">
           <div class="knob" id="knob"></div>
-          <button class="knob-hit" id="knob-press" aria-label="Ein/Aus, Lautstärke, Squelch"></button>
+          <button class="knob-hit" id="knob-press" title="Ziehen = drehen · Klick = VOL/SQL · 1 s halten = Ein/Aus" aria-label="Ein/Aus, Lautstärke, Squelch"></button>
         </div>
 
         <div class="badge">IC-M330GE</div>
@@ -594,7 +597,9 @@ h1 .sub{font-weight:500;color:var(--dim);font-size:13px;margin-left:6px}
     <section class="card">
       <h2>Übungen <span class="count" id="task-count">0 / 6</span></h2>
       <ul id="tasks" class="tasks"></ul>
-      <p class="hint">Das Gerät startet im Werkszustand – beim Einschalten wird die MMSI programmiert.</p>
+      <p class="hint">Das Gerät startet im Werkszustand – beim Einschalten wird die MMSI programmiert.
+        Wer sie nicht tippen will: Knopf <b>MMSI auto</b> oben in der Kopfzeile setzt eine gültige
+        Demo-MMSI (oder Softkey <b>DEMO</b> im MMSI-Dialog).</p>
     </section>
 
     <section class="card">
@@ -1117,7 +1122,11 @@ function togglePower() {
           { l: 'Register your MMSI', cls: 'xl' }
         ],
         onEnt: mmsiInput,
-        sk: [{ l: 'ENT', fn: mmsiInput }, { l: 'SKIP', fn: () => { toStby(); logEvent('MMSI nicht programmiert – DSC gesperrt'); } }]
+        sk: [
+          { l: 'ENT', fn: mmsiInput },
+          { l: 'DEMO', fn: mmsiDemo },
+          { l: 'SKIP', fn: () => { toStby(); logEvent('MMSI nicht programmiert – DSC gesperrt'); } }
+        ]
       }));
     } else {
       toStby();
@@ -1209,18 +1218,43 @@ function backlightKey() {
 /* ---------------- Eingabe-Screens ---------------- */
 function inputScreen(title, val, cs, opts) {
   const o = opts || {};
-  return scr({
+  const s = scr({
     title,
     input: true,
     rows: [{ l: o.label || '', val, cs, cur: 0, edit: true }],
     sk: [{ l: 'FIN', fn: () => o.onFin(currentVal()) }, { l: 'EXIT', fn: () => back() }]
   });
+  if (o.extraSk) s.sk = s.sk.concat(o.extraSk);
+  return s;
+}
+
+/* Sonderfunktion: gültige Demo-MMSI setzen (Alternative zur Eingabe) */
+function mmsiDemo() {
+  const id = '211' + String(Math.floor(Math.random() * 900000) + 100000);
+  S.mmsi = id;
+  S._mmsiFirst = null;
+  Audio2.ok();
+  logEvent('MMSI automatisch gesetzt: ' + id);
+  const imDialog = ['MMSI', 'MMSI INPUT', 'CONFIRM MMSI'].includes(S.screen.title);
+  if (imDialog) {
+    setScreen(scr({
+      title: '',
+      rows: [{ l: 'MMSI Successfully', cls: 'xl' }, { l: 'Registered', cls: 'xl' }, { l: id, cls: 'l' }],
+      sk: []
+    }), false);
+    setTimeout(() => { if (S.power) toStby(); render(); }, 1200);
+  } else {
+    toast('MMSI ' + id + ' gesetzt');
+    render();
+  }
+  return id;
 }
 function currentVal() { return S.screen.rows[S.screen.sel].val; }
 function setVal(v) { S.screen.rows[S.screen.sel].val = v; }
 
 function mmsiInput() {
   setScreen(inputScreen('MMSI INPUT', '-'.repeat(9), '0123456789', {
+    extraSk: [{ l: 'DEMO', fn: mmsiDemo }],
     onFin: v => {
       if (!/^[1-9]\d{8}$/.test(v)) { Audio2.err(); toast('MMSI: 9 Ziffern, erste 1–9'); return; }
       if (S._mmsiFirst && S._mmsiFirst !== v) {
@@ -1275,17 +1309,17 @@ function radioSettings() {
   setScreen(scr({
     title: 'RADIO SETTINGS',
     rows: [
-      row('Scan Type', () => pick('SCAN TYPE', ['Normal Scan', 'Priority Scan'], S.settings.scanType, v => S.settings.scanType = v), S.settings.scanType.replace(' Scan', '')),
-      row('Scan Timer', () => pick('SCAN TIMER', ['Off', 'On'], S.settings.scanTimer, v => S.settings.scanTimer = v), S.settings.scanTimer),
-      row('Dual/Tri-watch', () => pick('DUAL/TRI-WATCH', ['Dualwatch', 'Tri-watch'], S.settings.dualTri, v => S.settings.dualTri = v), S.settings.dualTri === 'Dualwatch' ? 'Dualwatch' : 'Tri-watch'),
+      row('Scan Type', () => pick('SCAN TYPE', ['Normal Scan', 'Priority Scan'], S.settings.scanType, v => S.settings.scanType = v), () => S.settings.scanType.replace(' Scan', '')),
+      row('Scan Timer', () => pick('SCAN TIMER', ['Off', 'On'], S.settings.scanTimer, v => S.settings.scanTimer = v), () => S.settings.scanTimer),
+      row('Dual/Tri-watch', () => pick('DUAL/TRI-WATCH', ['Dualwatch', 'Tri-watch'], S.settings.dualTri, v => S.settings.dualTri = v), () => S.settings.dualTri),
       row('Channel Group', () => pick('CHANNEL GROUP', ['INT', 'DSC'], 'INT', v => {
         if (v === 'DSC') { toast('DSC-Gruppe nur mit Händlerprogrammierung'); }
       }), 'INT'),
-      row('Call Channel', () => channelPicker('CALL CHANNEL', S.callCh, v => { S.callCh = v; }), 'CH ' + S.callCh),
+      row('Call Channel', () => channelPicker('CALL CHANNEL', S.callCh, v => { S.callCh = v; }), () => 'CH ' + S.callCh),
       row('FAV Settings', favSettings),
-      row('FAV on MIC', () => pick('FAV ON MIC', ['Off', 'On'], S.settings.favOnMic, v => S.settings.favOnMic = v), S.settings.favOnMic),
-      row('CH Display', () => { pick('CH DISPLAY', ['3 Digits', '4 Digits'], S.settings.chDisplay, v => S.settings.chDisplay = v); }, S.settings.chDisplay),
-      row('CH Close-up', () => pick('CH CLOSE-UP', ['On', 'Off'], S.settings.chCloseup, v => S.settings.chCloseup = v), S.settings.chCloseup)
+      row('FAV on MIC', () => pick('FAV ON MIC', ['Off', 'On'], S.settings.favOnMic, v => S.settings.favOnMic = v), () => S.settings.favOnMic),
+      row('CH Display', () => { pick('CH DISPLAY', ['3 Digits', '4 Digits'], S.settings.chDisplay, v => S.settings.chDisplay = v); }, () => S.settings.chDisplay),
+      row('CH Close-up', () => pick('CH CLOSE-UP', ['On', 'Off'], S.settings.chCloseup, v => S.settings.chCloseup = v), () => S.settings.chCloseup)
     ],
     sk: [{ l: 'BACK', fn: back }, { l: 'EXIT', fn: toStby }]
   }));
@@ -1313,11 +1347,11 @@ function configuration() {
   setScreen(scr({
     title: 'CONFIGURATION',
     rows: [
-      row('Backlight', () => backlightKey(), S.bl ? String(S.bl) : 'Off'),
-      row('Display Contrast', () => pick('CONTRAST', ['1', '2', '3', '4', '5', '6', '7', '8'], String(S.contrast), v => S.contrast = +v), String(S.contrast)),
-      row('Key Beep', () => pick('KEY BEEP', ['On', 'Off'], S.settings.keyBeep, v => S.settings.keyBeep = v), S.settings.keyBeep),
+      row('Backlight', () => backlightKey(), () => S.bl ? String(S.bl) : 'Off'),
+      row('Display Contrast', () => pick('CONTRAST', ['1', '2', '3', '4', '5', '6', '7', '8'], String(S.contrast), v => S.contrast = +v), () => String(S.contrast)),
+      row('Key Beep', () => pick('KEY BEEP', ['On', 'Off'], S.settings.keyBeep, v => S.settings.keyBeep = v), () => S.settings.keyBeep),
       row('Key Assignment', keyAssignment),
-      row('UTC Offset', () => utcPicker(), offsetLabel()),
+      row('UTC Offset', () => utcPicker(), () => offsetLabel()),
       row('Inactivity Timer', () => pick('INACTIVITY TIMER', ['10 min', '15 min', 'Off'], '10 min', () => {}), '10 min'),
       row('GPS', gpsSettings)
     ],
@@ -1355,14 +1389,14 @@ function dscSettings() {
   setScreen(scr({
     title: 'DSC SETTINGS',
     rows: [
-      row('Position Input', positionInput, S.gps.manual ? 'MAN' : 'GPS'),
+      row('Position Input', positionInput, () => S.gps.manual ? 'MAN' : 'GPS'),
       row('Individual ID', () => idList(ADDRESS_BOOK, 'INDIVIDUAL ID', false)),
       row('Group ID', () => idList(GROUP_BOOK, 'GROUP ID', true)),
       row('Auto ACK', autoAckMenu),
-      row('CH Auto SW', () => pick('CH AUTO SW', ['Accept', 'Ignore', 'Manual'], S.settings.chAutoSW, v => S.settings.chAutoSW = v), S.settings.chAutoSW),
-      row('Data Output', () => pick('DATA OUTPUT', ['Off', 'All Stations', 'Stations List'], S.settings.dataOutput, v => S.settings.dataOutput = v), S.settings.dataOutput),
+      row('CH Auto SW', () => pick('CH AUTO SW', ['Accept', 'Ignore', 'Manual'], S.settings.chAutoSW, v => S.settings.chAutoSW = v), () => S.settings.chAutoSW),
+      row('Data Output', () => pick('DATA OUTPUT', ['Off', 'All Stations', 'Stations List'], S.settings.dataOutput, v => S.settings.dataOutput = v), () => S.settings.dataOutput),
       row('Alarm Status', alarmStatusMenu),
-      row('CH 70 SQL Level', () => pick('CH 70 SQL', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Open'], String(S.settings.ch70sql), v => S.settings.ch70sql = v), String(S.settings.ch70sql)),
+      row('CH 70 SQL Level', () => pick('CH 70 SQL', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Open'], String(S.settings.ch70sql), v => S.settings.ch70sql = v), () => String(S.settings.ch70sql)),
       row('Self-Test', dscSelfTest)
     ],
     sk: [{ l: 'BACK', fn: back }, { l: 'EXIT', fn: toStby }]
@@ -1372,10 +1406,10 @@ function autoAckMenu() {
   setScreen(scr({
     title: 'AUTO ACK',
     rows: [
-      row('Individual ACK', () => pick('INDIVIDUAL ACK', AUTOACK_MODES, S.settings.autoAckInd, v => S.settings.autoAckInd = v), S.settings.autoAckInd),
-      row('Position ACK', () => pick('POSITION ACK', ['Auto (Able)', 'Manual'], S.settings.autoAckPos, v => S.settings.autoAckPos = v), S.settings.autoAckPos),
-      row('Polling ACK', () => pick('POLLING ACK', ['Auto', 'Manual'], S.settings.autoAckPoll, v => S.settings.autoAckPoll = v), S.settings.autoAckPoll),
-      row('Test ACK', () => pick('TEST ACK', ['Auto', 'Manual'], S.settings.autoAckTest, v => S.settings.autoAckTest = v), S.settings.autoAckTest)
+      row('Individual ACK', () => pick('INDIVIDUAL ACK', AUTOACK_MODES, S.settings.autoAckInd, v => S.settings.autoAckInd = v), () => S.settings.autoAckInd),
+      row('Position ACK', () => pick('POSITION ACK', ['Auto (Able)', 'Manual'], S.settings.autoAckPos, v => S.settings.autoAckPos = v), () => S.settings.autoAckPos),
+      row('Polling ACK', () => pick('POLLING ACK', ['Auto', 'Manual'], S.settings.autoAckPoll, v => S.settings.autoAckPoll = v), () => S.settings.autoAckPoll),
+      row('Test ACK', () => pick('TEST ACK', ['Auto', 'Manual'], S.settings.autoAckTest, v => S.settings.autoAckTest = v), () => S.settings.autoAckTest)
     ],
     sk: [{ l: 'BACK', fn: back }]
   }));
@@ -1384,7 +1418,7 @@ function alarmStatusMenu() {
   const keys = [['Safety', 'alarmSafety'], ['Routine', 'alarmRoutine'], ['Warning', 'alarmWarning'], ['Self-Terminate', 'alarmSelfTerm'], ['Discrete', 'alarmDiscrete']];
   setScreen(scr({
     title: 'ALARM STATUS',
-    rows: keys.map(([l, k]) => row(l, () => { S.settings[k] = !S.settings[k]; back(); }, S.settings[k] ? 'On' : 'Off')),
+    rows: keys.map(([l, k]) => row(l, () => { S.settings[k] = !S.settings[k]; back(); }, () => S.settings[k] ? 'On' : 'Off')),
     sk: [{ l: 'BACK', fn: back }]
   }));
 }
@@ -1469,10 +1503,10 @@ function otherDsc() {
   setScreen(scr({
     title: 'OTHER DSC',
     rows: [
-      row('Type', () => pick('MESSAGE TYPE', CALL_TYPES, d.type, v => { d.type = v; }), d.type.replace(' Call', '')),
-      row('Address', () => addressPick(), d.addrName || d.addr || '- - -'),
-      row('Category', () => pick('CATEGORY', CATEGORIES, d.cat, v => d.cat = v), d.cat),
-      row('Channel', () => channelPicker('CHANNEL', d.ch, v => d.ch = v), 'CH ' + d.ch)
+      row('Type', () => pick('MESSAGE TYPE', CALL_TYPES, d.type, v => { d.type = v; }), () => d.type.replace(' Call', '')),
+      row('Address', () => addressPick(), () => d.addrName || d.addr || '- - -'),
+      row('Category', () => pick('CATEGORY', CATEGORIES, d.cat, v => d.cat = v), () => d.cat),
+      row('Channel', () => channelPicker('CHANNEL', d.ch, v => d.ch = v), () => 'CH ' + d.ch)
     ],
     sk: [{ l: 'CALL', fn: sendOtherDsc }, { l: 'EXIT', fn: toStby }]
   }));
@@ -1571,9 +1605,9 @@ function distressEdit() {
   setScreen(scr({
     title: 'DISTRESS',
     rows: [
-      { l: 'Nature', r: S.dsc.draftNature, cls: 'sel' },
-      { l: 'Position', r: (S.gps.valid || S.gps.manual) ? latString() + '  ' + lonString() : '--', act: positionInput },
-      { l: 'UTC', r: (S.gps.valid || S.gps.manual) ? utcString(S.settings.utcOffset) : '--:--' },
+      { l: 'Nature', r: () => S.dsc.draftNature, cls: 'sel' },
+      { l: 'Position', r: () => (S.gps.valid || S.gps.manual) ? latString() + '  ' + lonString() : '--', act: positionInput },
+      { l: 'UTC', r: () => (S.gps.valid || S.gps.manual) ? utcString(S.settings.utcOffset) : '--:--' },
       { l: 'Hold [DISTRESS] 3 sec. to send', cls: 'dim' }
     ],
     sel: 0,
@@ -2166,7 +2200,7 @@ function viewPanel(s) {
   s.rows.slice(start, start + MAX).forEach((r, k) => {
     const i = k + start;
     const isSel = selectable && i === s.sel && r.act;
-    let val = r.val !== undefined ? r.val : (r.r !== undefined ? r.r : '');
+    let val = r.val !== undefined ? r.val : (r.r !== undefined ? (typeof r.r === 'function' ? r.r() : r.r) : '');
     if (r.edit) {
       const cur = r.cur || 0;
       val = `${String(val).slice(0, cur)}<span class="cur">${String(val)[cur] || ' '}</span>${String(val).slice(cur + 1)}`;
@@ -2275,7 +2309,10 @@ function renderLog() {
 /* ---------------- Hardware-Widgets ---------------- */
 function updateKnob() {
   const k = $('#knob');
-  if (k) k.style.transform = `rotate(${(S.vol / 7) * 270 - 135}deg)`;
+  if (k) {
+    const v = S.overlay === 'sql' ? (S.sql / 9) * 7 : S.vol;
+    k.style.transform = `rotate(${(v / 7) * 270 - 135}deg)`;
+  }
   document.querySelectorAll('.dkey-wrap').forEach(e => e.classList.toggle('cap-open', S.capOpen));
   const skr = $('.skrow');
   if (skr) skr.classList.toggle('has-pages', true);
@@ -2348,22 +2385,54 @@ function wire() {
   ptt.addEventListener('pointerleave', stopTx);
   ptt.addEventListener('pointercancel', stopTx);
 
-  // Knopf: kurzer Druck = VOL/SQL, 1 s = Ein/Aus
-  let knobDown = 0, knobTimer = null;
+  // Knopf: ziehen = drehen, kurzer Druck = VOL/SQL, 1 s halten = Ein/Aus
+  let knobDown = 0, knobTimer = null, drag = null;
   const knob = $('#knob-press');
+  const PX_PER_STEP = 12;
+
   knob.addEventListener('pointerdown', e => {
     e.preventDefault();
     Audio2.resume();
     knobDown = Date.now();
-    knobTimer = setTimeout(() => { togglePower(); knobDown = 0; }, 900);
+    drag = null;
+    knobTimer = setTimeout(() => {
+      if (!drag || !drag.moved) { drag = null; knobDown = 0; togglePower(); }
+    }, 900);
+    if (!S.power) return;
+    drag = { y0: e.clientY, step: 0, moved: false, id: e.pointerId };
+    try { knob.setPointerCapture(e.pointerId); } catch (err) {}
   });
-  knob.addEventListener('pointerup', () => {
+
+  knob.addEventListener('pointermove', e => {
+    if (!drag || !S.power) return;
+    const dy = drag.y0 - e.clientY;
+    if (!drag.moved && Math.abs(dy) > 5) {
+      drag.moved = true;
+      clearTimeout(knobTimer);
+      knobDown = 0;
+    }
+    if (!drag.moved) return;
+    const step = Math.round(dy / PX_PER_STEP);
+    if (step !== drag.step) {
+      rotateKnob(step - drag.step);
+      drag.step = step;
+      updateKnob();
+    }
+  });
+
+  const knobRelease = () => {
     clearTimeout(knobTimer);
-    if (!knobDown) return;
-    const dt = Date.now() - knobDown;
+    const wasClick = drag && !drag.moved && knobDown && Date.now() - knobDown < 800;
+    if (drag && drag.id !== undefined) {
+      try { knob.releasePointerCapture(drag.id); } catch (err) {}
+    }
     knobDown = 0;
-    if (dt < 800) openOverlay();
-  });
+    drag = null;
+    if (wasClick) openOverlay();
+  };
+  knob.addEventListener('pointerup', knobRelease);
+  knob.addEventListener('pointercancel', knobRelease);
+
   knob.addEventListener('wheel', e => {
     e.preventDefault();
     Audio2.resume();
@@ -2438,6 +2507,10 @@ function wire() {
   $('#btn-reset').addEventListener('click', () => {
     if (!confirm('Simulator auf Werkseinstellungen zurücksetzen?')) return;
     location.reload();
+  });
+  $('#btn-mmsi').addEventListener('click', () => {
+    Audio2.resume();
+    mmsiDemo();
   });
   $('#btn-mute').addEventListener('click', () => {
     S.muted = !S.muted;

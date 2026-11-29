@@ -17,6 +17,7 @@
     </div>
     <div class="hd-right">
       <span id="mmi" class="chip mono">MMSI: —</span>
+      <button id="btn-mmsi" class="chip" title="Setzt eine gültige Demo-MMSI am Gerät (Alternative zur Eingabe)">MMSI auto</button>
       <button id="btn-mute" class="chip on" title="Ton ein/aus">Ton</button>
       <button id="btn-help" class="chip">Tasten</button>
       <button id="btn-reset" class="chip">Reset</button>
@@ -34,6 +35,8 @@
         <tr><td>[16/C] kurz</td><td>Kanal 16</td></tr>
         <tr><td>[16/C] 1 s</td><td>Anrufkanal</td></tr>
         <tr><td>[◄] / [►]</td><td>Softkey-Seiten</td></tr>
+        <tr><td>Drehknopf ziehen</td><td>drehen (VOL/SQL)</td></tr>
+        <tr><td>„MMSI auto" oben</td><td>Demo-MMSI setzen</td></tr>
       </table>
     </div>
     <div class="helpcol">
@@ -94,7 +97,7 @@
 
         <div class="knob-wrap">
           <div class="knob" id="knob"></div>
-          <button class="knob-hit" id="knob-press" aria-label="Ein/Aus, Lautstärke, Squelch"></button>
+          <button class="knob-hit" id="knob-press" title="Ziehen = drehen · Klick = VOL/SQL · 1 s halten = Ein/Aus" aria-label="Ein/Aus, Lautstärke, Squelch"></button>
         </div>
 
         <div class="badge">IC-M330GE</div>
@@ -128,7 +131,9 @@
     <section class="card">
       <h2>Übungen <span class="count" id="task-count">0 / 6</span></h2>
       <ul id="tasks" class="tasks"></ul>
-      <p class="hint">Das Gerät startet im Werkszustand – beim Einschalten wird die MMSI programmiert.</p>
+      <p class="hint">Das Gerät startet im Werkszustand – beim Einschalten wird die MMSI programmiert.
+        Wer sie nicht tippen will: Knopf <b>MMSI auto</b> oben in der Kopfzeile setzt eine gültige
+        Demo-MMSI (oder Softkey <b>DEMO</b> im MMSI-Dialog).</p>
     </section>
 
     <section class="card">

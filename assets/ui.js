@@ -133,7 +133,7 @@ function viewPanel(s) {
   s.rows.slice(start, start + MAX).forEach((r, k) => {
     const i = k + start;
     const isSel = selectable && i === s.sel && r.act;
-    let val = r.val !== undefined ? r.val : (r.r !== undefined ? r.r : '');
+    let val = r.val !== undefined ? r.val : (r.r !== undefined ? (typeof r.r === 'function' ? r.r() : r.r) : '');
     if (r.edit) {
       const cur = r.cur || 0;
       val = `${String(val).slice(0, cur)}<span class="cur">${String(val)[cur] || ' '}</span>${String(val).slice(cur + 1)}`;
@@ -242,7 +242,10 @@ function renderLog() {
 /* ---------------- Hardware-Widgets ---------------- */
 function updateKnob() {
   const k = $('#knob');
-  if (k) k.style.transform = `rotate(${(S.vol / 7) * 270 - 135}deg)`;
+  if (k) {
+    const v = S.overlay === 'sql' ? (S.sql / 9) * 7 : S.vol;
+    k.style.transform = `rotate(${(v / 7) * 270 - 135}deg)`;
+  }
   document.querySelectorAll('.dkey-wrap').forEach(e => e.classList.toggle('cap-open', S.capOpen));
   const skr = $('.skrow');
   if (skr) skr.classList.toggle('has-pages', true);
@@ -315,22 +318,54 @@ function wire() {
   ptt.addEventListener('pointerleave', stopTx);
   ptt.addEventListener('pointercancel', stopTx);
 
-  // Knopf: kurzer Druck = VOL/SQL, 1 s = Ein/Aus
-  let knobDown = 0, knobTimer = null;
+  // Knopf: ziehen = drehen, kurzer Druck = VOL/SQL, 1 s halten = Ein/Aus
+  let knobDown = 0, knobTimer = null, drag = null;
   const knob = $('#knob-press');
+  const PX_PER_STEP = 12;
+
   knob.addEventListener('pointerdown', e => {
     e.preventDefault();
     Audio2.resume();
     knobDown = Date.now();
-    knobTimer = setTimeout(() => { togglePower(); knobDown = 0; }, 900);
+    drag = null;
+    knobTimer = setTimeout(() => {
+      if (!drag || !drag.moved) { drag = null; knobDown = 0; togglePower(); }
+    }, 900);
+    if (!S.power) return;
+    drag = { y0: e.clientY, step: 0, moved: false, id: e.pointerId };
+    try { knob.setPointerCapture(e.pointerId); } catch (err) {}
   });
-  knob.addEventListener('pointerup', () => {
+
+  knob.addEventListener('pointermove', e => {
+    if (!drag || !S.power) return;
+    const dy = drag.y0 - e.clientY;
+    if (!drag.moved && Math.abs(dy) > 5) {
+      drag.moved = true;
+      clearTimeout(knobTimer);
+      knobDown = 0;
+    }
+    if (!drag.moved) return;
+    const step = Math.round(dy / PX_PER_STEP);
+    if (step !== drag.step) {
+      rotateKnob(step - drag.step);
+      drag.step = step;
+      updateKnob();
+    }
+  });
+
+  const knobRelease = () => {
     clearTimeout(knobTimer);
-    if (!knobDown) return;
-    const dt = Date.now() - knobDown;
+    const wasClick = drag && !drag.moved && knobDown && Date.now() - knobDown < 800;
+    if (drag && drag.id !== undefined) {
+      try { knob.releasePointerCapture(drag.id); } catch (err) {}
+    }
     knobDown = 0;
-    if (dt < 800) openOverlay();
-  });
+    drag = null;
+    if (wasClick) openOverlay();
+  };
+  knob.addEventListener('pointerup', knobRelease);
+  knob.addEventListener('pointercancel', knobRelease);
+
   knob.addEventListener('wheel', e => {
     e.preventDefault();
     Audio2.resume();
@@ -405,6 +440,10 @@ function wire() {
   $('#btn-reset').addEventListener('click', () => {
     if (!confirm('Simulator auf Werkseinstellungen zurücksetzen?')) return;
     location.reload();
+  });
+  $('#btn-mmsi').addEventListener('click', () => {
+    Audio2.resume();
+    mmsiDemo();
   });
   $('#btn-mute').addEventListener('click', () => {
     S.muted = !S.muted;

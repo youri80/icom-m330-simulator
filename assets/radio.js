@@ -203,7 +203,11 @@ function togglePower() {
           { l: 'Register your MMSI', cls: 'xl' }
         ],
         onEnt: mmsiInput,
-        sk: [{ l: 'ENT', fn: mmsiInput }, { l: 'SKIP', fn: () => { toStby(); logEvent('MMSI nicht programmiert – DSC gesperrt'); } }]
+        sk: [
+          { l: 'ENT', fn: mmsiInput },
+          { l: 'DEMO', fn: mmsiDemo },
+          { l: 'SKIP', fn: () => { toStby(); logEvent('MMSI nicht programmiert – DSC gesperrt'); } }
+        ]
       }));
     } else {
       toStby();
@@ -295,18 +299,43 @@ function backlightKey() {
 /* ---------------- Eingabe-Screens ---------------- */
 function inputScreen(title, val, cs, opts) {
   const o = opts || {};
-  return scr({
+  const s = scr({
     title,
     input: true,
     rows: [{ l: o.label || '', val, cs, cur: 0, edit: true }],
     sk: [{ l: 'FIN', fn: () => o.onFin(currentVal()) }, { l: 'EXIT', fn: () => back() }]
   });
+  if (o.extraSk) s.sk = s.sk.concat(o.extraSk);
+  return s;
+}
+
+/* Sonderfunktion: gültige Demo-MMSI setzen (Alternative zur Eingabe) */
+function mmsiDemo() {
+  const id = '211' + String(Math.floor(Math.random() * 900000) + 100000);
+  S.mmsi = id;
+  S._mmsiFirst = null;
+  Audio2.ok();
+  logEvent('MMSI automatisch gesetzt: ' + id);
+  const imDialog = ['MMSI', 'MMSI INPUT', 'CONFIRM MMSI'].includes(S.screen.title);
+  if (imDialog) {
+    setScreen(scr({
+      title: '',
+      rows: [{ l: 'MMSI Successfully', cls: 'xl' }, { l: 'Registered', cls: 'xl' }, { l: id, cls: 'l' }],
+      sk: []
+    }), false);
+    setTimeout(() => { if (S.power) toStby(); render(); }, 1200);
+  } else {
+    toast('MMSI ' + id + ' gesetzt');
+    render();
+  }
+  return id;
 }
 function currentVal() { return S.screen.rows[S.screen.sel].val; }
 function setVal(v) { S.screen.rows[S.screen.sel].val = v; }
 
 function mmsiInput() {
   setScreen(inputScreen('MMSI INPUT', '-'.repeat(9), '0123456789', {
+    extraSk: [{ l: 'DEMO', fn: mmsiDemo }],
     onFin: v => {
       if (!/^[1-9]\d{8}$/.test(v)) { Audio2.err(); toast('MMSI: 9 Ziffern, erste 1–9'); return; }
       if (S._mmsiFirst && S._mmsiFirst !== v) {
@@ -361,17 +390,17 @@ function radioSettings() {
   setScreen(scr({
     title: 'RADIO SETTINGS',
     rows: [
-      row('Scan Type', () => pick('SCAN TYPE', ['Normal Scan', 'Priority Scan'], S.settings.scanType, v => S.settings.scanType = v), S.settings.scanType.replace(' Scan', '')),
-      row('Scan Timer', () => pick('SCAN TIMER', ['Off', 'On'], S.settings.scanTimer, v => S.settings.scanTimer = v), S.settings.scanTimer),
-      row('Dual/Tri-watch', () => pick('DUAL/TRI-WATCH', ['Dualwatch', 'Tri-watch'], S.settings.dualTri, v => S.settings.dualTri = v), S.settings.dualTri === 'Dualwatch' ? 'Dualwatch' : 'Tri-watch'),
+      row('Scan Type', () => pick('SCAN TYPE', ['Normal Scan', 'Priority Scan'], S.settings.scanType, v => S.settings.scanType = v), () => S.settings.scanType.replace(' Scan', '')),
+      row('Scan Timer', () => pick('SCAN TIMER', ['Off', 'On'], S.settings.scanTimer, v => S.settings.scanTimer = v), () => S.settings.scanTimer),
+      row('Dual/Tri-watch', () => pick('DUAL/TRI-WATCH', ['Dualwatch', 'Tri-watch'], S.settings.dualTri, v => S.settings.dualTri = v), () => S.settings.dualTri),
       row('Channel Group', () => pick('CHANNEL GROUP', ['INT', 'DSC'], 'INT', v => {
         if (v === 'DSC') { toast('DSC-Gruppe nur mit Händlerprogrammierung'); }
       }), 'INT'),
-      row('Call Channel', () => channelPicker('CALL CHANNEL', S.callCh, v => { S.callCh = v; }), 'CH ' + S.callCh),
+      row('Call Channel', () => channelPicker('CALL CHANNEL', S.callCh, v => { S.callCh = v; }), () => 'CH ' + S.callCh),
       row('FAV Settings', favSettings),
-      row('FAV on MIC', () => pick('FAV ON MIC', ['Off', 'On'], S.settings.favOnMic, v => S.settings.favOnMic = v), S.settings.favOnMic),
-      row('CH Display', () => { pick('CH DISPLAY', ['3 Digits', '4 Digits'], S.settings.chDisplay, v => S.settings.chDisplay = v); }, S.settings.chDisplay),
-      row('CH Close-up', () => pick('CH CLOSE-UP', ['On', 'Off'], S.settings.chCloseup, v => S.settings.chCloseup = v), S.settings.chCloseup)
+      row('FAV on MIC', () => pick('FAV ON MIC', ['Off', 'On'], S.settings.favOnMic, v => S.settings.favOnMic = v), () => S.settings.favOnMic),
+      row('CH Display', () => { pick('CH DISPLAY', ['3 Digits', '4 Digits'], S.settings.chDisplay, v => S.settings.chDisplay = v); }, () => S.settings.chDisplay),
+      row('CH Close-up', () => pick('CH CLOSE-UP', ['On', 'Off'], S.settings.chCloseup, v => S.settings.chCloseup = v), () => S.settings.chCloseup)
     ],
     sk: [{ l: 'BACK', fn: back }, { l: 'EXIT', fn: toStby }]
   }));
@@ -399,11 +428,11 @@ function configuration() {
   setScreen(scr({
     title: 'CONFIGURATION',
     rows: [
-      row('Backlight', () => backlightKey(), S.bl ? String(S.bl) : 'Off'),
-      row('Display Contrast', () => pick('CONTRAST', ['1', '2', '3', '4', '5', '6', '7', '8'], String(S.contrast), v => S.contrast = +v), String(S.contrast)),
-      row('Key Beep', () => pick('KEY BEEP', ['On', 'Off'], S.settings.keyBeep, v => S.settings.keyBeep = v), S.settings.keyBeep),
+      row('Backlight', () => backlightKey(), () => S.bl ? String(S.bl) : 'Off'),
+      row('Display Contrast', () => pick('CONTRAST', ['1', '2', '3', '4', '5', '6', '7', '8'], String(S.contrast), v => S.contrast = +v), () => String(S.contrast)),
+      row('Key Beep', () => pick('KEY BEEP', ['On', 'Off'], S.settings.keyBeep, v => S.settings.keyBeep = v), () => S.settings.keyBeep),
       row('Key Assignment', keyAssignment),
-      row('UTC Offset', () => utcPicker(), offsetLabel()),
+      row('UTC Offset', () => utcPicker(), () => offsetLabel()),
       row('Inactivity Timer', () => pick('INACTIVITY TIMER', ['10 min', '15 min', 'Off'], '10 min', () => {}), '10 min'),
       row('GPS', gpsSettings)
     ],
@@ -441,14 +470,14 @@ function dscSettings() {
   setScreen(scr({
     title: 'DSC SETTINGS',
     rows: [
-      row('Position Input', positionInput, S.gps.manual ? 'MAN' : 'GPS'),
+      row('Position Input', positionInput, () => S.gps.manual ? 'MAN' : 'GPS'),
       row('Individual ID', () => idList(ADDRESS_BOOK, 'INDIVIDUAL ID', false)),
       row('Group ID', () => idList(GROUP_BOOK, 'GROUP ID', true)),
       row('Auto ACK', autoAckMenu),
-      row('CH Auto SW', () => pick('CH AUTO SW', ['Accept', 'Ignore', 'Manual'], S.settings.chAutoSW, v => S.settings.chAutoSW = v), S.settings.chAutoSW),
-      row('Data Output', () => pick('DATA OUTPUT', ['Off', 'All Stations', 'Stations List'], S.settings.dataOutput, v => S.settings.dataOutput = v), S.settings.dataOutput),
+      row('CH Auto SW', () => pick('CH AUTO SW', ['Accept', 'Ignore', 'Manual'], S.settings.chAutoSW, v => S.settings.chAutoSW = v), () => S.settings.chAutoSW),
+      row('Data Output', () => pick('DATA OUTPUT', ['Off', 'All Stations', 'Stations List'], S.settings.dataOutput, v => S.settings.dataOutput = v), () => S.settings.dataOutput),
       row('Alarm Status', alarmStatusMenu),
-      row('CH 70 SQL Level', () => pick('CH 70 SQL', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Open'], String(S.settings.ch70sql), v => S.settings.ch70sql = v), String(S.settings.ch70sql)),
+      row('CH 70 SQL Level', () => pick('CH 70 SQL', ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Open'], String(S.settings.ch70sql), v => S.settings.ch70sql = v), () => String(S.settings.ch70sql)),
       row('Self-Test', dscSelfTest)
     ],
     sk: [{ l: 'BACK', fn: back }, { l: 'EXIT', fn: toStby }]
@@ -458,10 +487,10 @@ function autoAckMenu() {
   setScreen(scr({
     title: 'AUTO ACK',
     rows: [
-      row('Individual ACK', () => pick('INDIVIDUAL ACK', AUTOACK_MODES, S.settings.autoAckInd, v => S.settings.autoAckInd = v), S.settings.autoAckInd),
-      row('Position ACK', () => pick('POSITION ACK', ['Auto (Able)', 'Manual'], S.settings.autoAckPos, v => S.settings.autoAckPos = v), S.settings.autoAckPos),
-      row('Polling ACK', () => pick('POLLING ACK', ['Auto', 'Manual'], S.settings.autoAckPoll, v => S.settings.autoAckPoll = v), S.settings.autoAckPoll),
-      row('Test ACK', () => pick('TEST ACK', ['Auto', 'Manual'], S.settings.autoAckTest, v => S.settings.autoAckTest = v), S.settings.autoAckTest)
+      row('Individual ACK', () => pick('INDIVIDUAL ACK', AUTOACK_MODES, S.settings.autoAckInd, v => S.settings.autoAckInd = v), () => S.settings.autoAckInd),
+      row('Position ACK', () => pick('POSITION ACK', ['Auto (Able)', 'Manual'], S.settings.autoAckPos, v => S.settings.autoAckPos = v), () => S.settings.autoAckPos),
+      row('Polling ACK', () => pick('POLLING ACK', ['Auto', 'Manual'], S.settings.autoAckPoll, v => S.settings.autoAckPoll = v), () => S.settings.autoAckPoll),
+      row('Test ACK', () => pick('TEST ACK', ['Auto', 'Manual'], S.settings.autoAckTest, v => S.settings.autoAckTest = v), () => S.settings.autoAckTest)
     ],
     sk: [{ l: 'BACK', fn: back }]
   }));
@@ -470,7 +499,7 @@ function alarmStatusMenu() {
   const keys = [['Safety', 'alarmSafety'], ['Routine', 'alarmRoutine'], ['Warning', 'alarmWarning'], ['Self-Terminate', 'alarmSelfTerm'], ['Discrete', 'alarmDiscrete']];
   setScreen(scr({
     title: 'ALARM STATUS',
-    rows: keys.map(([l, k]) => row(l, () => { S.settings[k] = !S.settings[k]; back(); }, S.settings[k] ? 'On' : 'Off')),
+    rows: keys.map(([l, k]) => row(l, () => { S.settings[k] = !S.settings[k]; back(); }, () => S.settings[k] ? 'On' : 'Off')),
     sk: [{ l: 'BACK', fn: back }]
   }));
 }
@@ -555,10 +584,10 @@ function otherDsc() {
   setScreen(scr({
     title: 'OTHER DSC',
     rows: [
-      row('Type', () => pick('MESSAGE TYPE', CALL_TYPES, d.type, v => { d.type = v; }), d.type.replace(' Call', '')),
-      row('Address', () => addressPick(), d.addrName || d.addr || '- - -'),
-      row('Category', () => pick('CATEGORY', CATEGORIES, d.cat, v => d.cat = v), d.cat),
-      row('Channel', () => channelPicker('CHANNEL', d.ch, v => d.ch = v), 'CH ' + d.ch)
+      row('Type', () => pick('MESSAGE TYPE', CALL_TYPES, d.type, v => { d.type = v; }), () => d.type.replace(' Call', '')),
+      row('Address', () => addressPick(), () => d.addrName || d.addr || '- - -'),
+      row('Category', () => pick('CATEGORY', CATEGORIES, d.cat, v => d.cat = v), () => d.cat),
+      row('Channel', () => channelPicker('CHANNEL', d.ch, v => d.ch = v), () => 'CH ' + d.ch)
     ],
     sk: [{ l: 'CALL', fn: sendOtherDsc }, { l: 'EXIT', fn: toStby }]
   }));
@@ -657,9 +686,9 @@ function distressEdit() {
   setScreen(scr({
     title: 'DISTRESS',
     rows: [
-      { l: 'Nature', r: S.dsc.draftNature, cls: 'sel' },
-      { l: 'Position', r: (S.gps.valid || S.gps.manual) ? latString() + '  ' + lonString() : '--', act: positionInput },
-      { l: 'UTC', r: (S.gps.valid || S.gps.manual) ? utcString(S.settings.utcOffset) : '--:--' },
+      { l: 'Nature', r: () => S.dsc.draftNature, cls: 'sel' },
+      { l: 'Position', r: () => (S.gps.valid || S.gps.manual) ? latString() + '  ' + lonString() : '--', act: positionInput },
+      { l: 'UTC', r: () => (S.gps.valid || S.gps.manual) ? utcString(S.settings.utcOffset) : '--:--' },
       { l: 'Hold [DISTRESS] 3 sec. to send', cls: 'dim' }
     ],
     sel: 0,
