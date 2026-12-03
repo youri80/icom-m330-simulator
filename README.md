@@ -21,6 +21,7 @@ keine Abhängigkeiten, keine Netzwerkzugriffe – es wird nichts gesendet.
 | Bedienung | Drehknopf (1 s = Ein/Aus, drehen = VOL, 2× drücken = SQL), [16/C] kurz/lang, [MENU], [CLR], [ENT], ◄/►, 4 Softkeys mit Seiten |
 | Display | 7-Segment-Kanalanzeige, BUSY/TX, 25 W/1 W, INT, GPS-, Mail- und Umschalt-Icon, STBY/RT:, DW/TW, TAG-Stern, CALL/DUP, Positions- und UTC-Zeile, Softkey-Leiste |
 | Kanäle | vollständige INT-Tabelle aus der Anleitung (01–28, 60–88, 19A/B, 20A/B, 78A/B, 79A/B, 31, M1/M2, CH 70), Duplex/Simplex, Niedrigleistungs- und Nur-Empfang-Kanäle, 3-/4-stellige Anzeige |
+| Kanalgruppen | INT, ATIS und DSC (deutsche Version) über Radio Settings wählbar, Anzeige im Display, eigener Anrufkanal je Gruppe, CH 70 in der DSC-Gruppe anwählbar |
 | Suchlauf | Normal- und Prioritätssuchlauf, TAG-Kanäle, Scan Timer, Pause auf Signal |
 | Zweikanalwache | Dual- und Tri-Watch inkl. Blinken von „16“ und Umschalten |
 | DSC | MMSI-Registrierung, Notalarm (einfach und mit Ursache), Storno, individuelle Anrufe, Gruppen-, All-Ships- und Testanrufe, Bestätigungen, DSC-Log (30/50 Einträge), Auto-ACK, CH Auto SW, CH-70-Squelch |
@@ -35,6 +36,8 @@ keine Abhängigkeiten, keine Netzwerkzugriffe – es wird nichts gesendet.
   nach einem Klick auf den Knopf stellt das Ziehen den Squelch ein, ein zweiter Klick schließt.
 * MMSI: beim ersten Einschalten tippen – oder oben **MMSI auto** drücken bzw. den Softkey
   **DEMO** im MMSI-Dialog; die manuelle Eingabe bleibt erhalten.
+* Kanalgruppe: MENU → Radio Settings → Channel Group (INT / ATIS / DSC). Jede Gruppe hat einen
+  eigenen Anrufkanal; in der DSC-Gruppe ist Kanal 70 wählbar.
 * Vor dem Notalarm die rote Schutzkappe anklicken, dann [DISTRESS] 3 s halten.
 * Tastatur: ↑/↓ Kanal bzw. Auswahl, ←/→ Cursor bzw. Softkey-Seite, Enter = [ENT],
   Esc = [CLR], M = [MENU], Leertaste/P = PTT (halten), Ziffern für die Direkteingabe.

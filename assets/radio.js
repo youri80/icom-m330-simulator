@@ -10,7 +10,8 @@ const S = {
   atis: null,
   ch: '16',
   prevCh: '16',
-  callCh: DEFAULT_CALL_CH,
+  group: 'INT',
+  callChs: { INT: DEFAULT_CALL_CH, ATIS: DEFAULT_CALL_CH, DSC: DEFAULT_CALL_CH },
   hi: true,
   vol: 5,
   sql: 3,
@@ -77,6 +78,22 @@ const pad2 = n => String(n).padStart(2, '0');
 const chObj = n => CHANNELS.find(c => c.n === String(n)) || CHANNELS[0];
 const chIndex = n => CH_ORDER.indexOf(String(n));
 const isDscCh = n => String(n) === '70';
+const GROUPS = ['INT', 'ATIS', 'DSC'];
+/* Kanalsatz der gewählten Gruppe: CH 70 gehört nur zur DSC-Gruppe */
+function channelList() {
+  return CH_ORDER.filter(n => (S.group === 'DSC' ? true : !isDscCh(n)));
+}
+function callCh() { return S.callChs[S.group] || DEFAULT_CALL_CH; }
+function setGroup(g) {
+  if (!GROUPS.includes(g) || g === S.group) return;
+  S.group = g;
+  if (isDscCh(S.ch) && g !== 'DSC') S.ch = '16';
+  if (S.scan.active) stopScan();
+  if (S.watch) stopWatch();
+  beep();
+  logEvent('Kanalgruppe ' + g);
+  render();
+}
 const freq = f => f.toFixed(3);
 
 function chDisplayNum(n) {
@@ -133,7 +150,7 @@ function rxChannel() {
   if (S.scan.active && !S.scan.paused) return S.ch;
   if (S.watch) {
     if (carrierOn('16')) return '16';
-    if (S.watch === 'TW' && carrierOn(S.callCh)) return S.callCh;
+    if (S.watch === 'TW' && carrierOn(callCh())) return callCh();
   }
   return S.ch;
 }
@@ -228,9 +245,11 @@ function powerOff() {
 function channelStep(dir) {
   if (!S.power) return;
   if (S.scan.active || S.watch) { stopScan(); stopWatch(); }
-  let i = chIndex(S.ch);
-  do { i = (i + dir + CH_ORDER.length) % CH_ORDER.length; } while (isDscCh(CH_ORDER[i]));
-  setChannel(CH_ORDER[i]);
+  const list = channelList();
+  let i = list.indexOf(S.ch);
+  if (i < 0) i = 0;
+  i = (i + dir + list.length) % list.length;
+  setChannel(list[i]);
 }
 function setChannel(n) {
   if (String(n) !== String(S.ch)) S.prevCh = S.ch;
@@ -245,7 +264,7 @@ function setChannel(n) {
   render();
 }
 function chanKey() {
-  if (S.ch === '16' || S.ch === S.callCh) { setChannel(S.prevCh); return; }
+  if (S.ch === '16' || S.ch === callCh()) { setChannel(S.prevCh); return; }
   setChannel(S.prevCh);
 }
 /* [HI/LO]: Sendeleistung 25 W <-> 1 W. Kanäle mit fester Low-Leistung bleiben bei 1 W. */
@@ -399,10 +418,8 @@ function radioSettings() {
       row('Scan Type', () => pick('SCAN TYPE', ['Normal Scan', 'Priority Scan'], S.settings.scanType, v => S.settings.scanType = v), () => S.settings.scanType.replace(' Scan', '')),
       row('Scan Timer', () => pick('SCAN TIMER', ['Off', 'On'], S.settings.scanTimer, v => S.settings.scanTimer = v), () => S.settings.scanTimer),
       row('Dual/Tri-watch', () => pick('DUAL/TRI-WATCH', ['Dualwatch', 'Tri-watch'], S.settings.dualTri, v => S.settings.dualTri = v), () => S.settings.dualTri),
-      row('Channel Group', () => pick('CHANNEL GROUP', ['INT', 'DSC'], 'INT', v => {
-        if (v === 'DSC') { toast('DSC-Gruppe nur mit Händlerprogrammierung'); }
-      }), 'INT'),
-      row('Call Channel', () => channelPicker('CALL CHANNEL', S.callCh, v => { S.callCh = v; }), () => 'CH ' + S.callCh),
+      row('Channel Group', () => pick('CHANNEL GROUP', GROUPS, S.group, v => setGroup(v)), () => S.group),
+      row('Call Channel', () => channelPicker('CALL CHANNEL', callCh(), v => { S.callChs[S.group] = v; }), () => 'CH ' + callCh()),
       row('FAV Settings', favSettings),
       row('FAV on MIC', () => pick('FAV ON MIC', ['Off', 'On'], S.settings.favOnMic, v => S.settings.favOnMic = v), () => S.settings.favOnMic),
       row('CH Display', () => { pick('CH DISPLAY', ['3 Digits', '4 Digits'], S.settings.chDisplay, v => S.settings.chDisplay = v); }, () => S.settings.chDisplay),
@@ -412,7 +429,7 @@ function radioSettings() {
   }));
 }
 function channelPicker(title, cur, apply) {
-  const rows = CH_ORDER.filter(n => !isDscCh(n)).map(n => ({
+  const rows = channelList().filter(n => !isDscCh(n)).map(n => ({
     l: 'CH ' + n + (chName(n) ? '  ' + chName(n) : ''),
     r: n === cur ? '\u25CF' : '',
     act: () => { apply(n); back(); }
@@ -423,7 +440,7 @@ function favSettings() {
   setScreen(scr({
     title: 'FAV SETTINGS',
     rows: [
-      row('Set All Channels', () => { S.tags = new Set(CH_ORDER.filter(n => !isDscCh(n))); back(); }, '', ''),
+      row('Set All Channels', () => { S.tags = new Set(channelList().filter(n => !isDscCh(n))); back(); }, '', ''),
       row('Clear All Channels', () => { S.tags.clear(); back(); }),
       row('Set Default', () => { S.tags = new Set(DEFAULT_TAGS); back(); })
     ],
@@ -1066,7 +1083,7 @@ function tick() {
   if (S.scan.active && !S.scan.paused) {
     if (!S.scan.next || Date.now() > S.scan.next) {
       S.scan.next = Date.now() + 140;
-      const tagList = CH_ORDER.filter(n => S.tags.has(n) && !isDscCh(n));
+      const tagList = channelList().filter(n => S.tags.has(n) && !isDscCh(n));
       if (!tagList.length) { stopScan(); }
       else {
         S.scan.idx = (S.scan.idx + 1) % tagList.length;
@@ -1109,6 +1126,7 @@ function startTx() {
   if (c.rxOnly) { Audio2.err(); toast('Empfangskanal – Senden nicht möglich'); return; }
   S.tx = true; S.txStart = Date.now();
   Audio2.txClick();
+  if (S.group === 'ATIS') logEvent('ATIS-Kennung gesendet (CH ' + S.ch + ')');
   render();
 }
 function stopTx() {

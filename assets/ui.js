@@ -66,11 +66,11 @@ function viewStby() {
   const b = busy();
   const tag = S.tags.has(S.ch);
   const posOk = S.gps.valid || S.gps.manual;
-  const isCall = S.ch === S.callCh;
+  const isCall = S.ch === callCh();
   const status = (Date.now() < S.rtUntil && !S.scan.active && !S.watch) ? 'RT:' : 'STBY';
   const watch = S.watch;
   const scanLbl = S.scan.active ? (S.settings.scanType === 'Priority Scan' ? 'SCAN 16' : 'SCAN') : '';
-  const watchSig = watch === 'TW' ? (carrierOn(S.callCh) && strength(S.callCh) >= S.sql ? S.callCh : '16') : '16';
+  const watchSig = watch === 'TW' ? (carrierOn(callCh()) && strength(callCh()) >= S.sql ? callCh() : '16') : '16';
   const watchBlink = watch && carrierOn('16') ? 'blink' : '';
 
   let icons = '';
@@ -86,8 +86,8 @@ function viewStby() {
   <div class="lcdgrid">
     <div class="top">
       <span class="st" id="dyn-status">${S.tx ? 'TX' : (b ? 'BUSY' : '')}</span>
-      <span class="pwr">${c.dscOnly ? 'DSC' : (S.hi && !c.low ? '25W' : '1W')}</span>
-      <span class="grp">INT</span>
+      <span class="pwr">${c.dscOnly ? '' : (S.hi && !c.low ? '25W' : '1W')}</span>
+      <span class="grp">${S.group}</span>
       <span class="icons">${icons}</span>
     </div>
     <div class="mid">
@@ -211,6 +211,7 @@ function renderInfo() {
   set('i-sql', S.power ? String(S.sql) : '—');
   set('i-vol', S.power ? String(S.vol) : '—');
   set('i-pos', (S.gps.valid || S.gps.manual) && S.power ? latString() + '  ' + lonString() : '—');
+  set('i-grp', S.group);
   set('i-tag', S.power ? (S.tags.has(S.ch) ? 'gesetzt' : '—') : '—');
   const bar = $('#rssi-bar');
   if (bar) {
@@ -478,7 +479,7 @@ function rotateKnob(dir) {
   render();
 }
 function shortPress16() { setChannel('16'); }
-function longPress16() { setChannel(S.callCh); toast('Anrufkanal CH ' + S.callCh); }
+function longPress16() { setChannel(callCh()); toast('Anrufkanal CH ' + callCh() + ' (' + S.group + ')'); }
 
 function handleKey(k) {
   Audio2.resume();

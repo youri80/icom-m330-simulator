@@ -141,5 +141,12 @@ dazu nicht entfernen.
 
 Simuliert werden Gerät und Funkstrecke, nicht die reale DSC-Infrastruktur: Gegenstationen,
 Antworten und belegte Kanäle sind Zufall/Trigger, das GPS ist eine feste Position bei Elba.
-Bewusst nicht enthalten: ATIS-Kanalgruppe (nicht in der Anleitung tabelliert), NMEA-Ein-/Ausgänge,
-AIS-Transponder-Anbindung, echte Seriennummern-/Versionstexte.
+
+Kanalgruppen: `S.group` (INT/ATIS/DSC) steuert die Display-Anzeige, den Kanalsatz (`channelList()`)
+und den Anrufkanal je Gruppe (`S.callChs`). Die Anleitung tabelliert nur die INT-Kanäle; die
+ATIS-Gruppe nutzt deshalb denselben Kanalsatz (nur die ATIS-Kennung wird protokolliert), und die
+DSC-Gruppe unterscheidet sich allein dadurch, dass CH 70 anwählbar ist. Keine erfundenen
+Inlandsfrequenzen ergänzen.
+
+Bewusst nicht enthalten: NMEA-Ein-/Ausgänge, AIS-Transponder-Anbindung, echte
+Seriennummern-/Versionstexte.
